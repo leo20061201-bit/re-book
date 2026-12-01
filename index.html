@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RE:BOOK｜書適圈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@zxing/library@0.21.1/umd/index.min.js"></script>
+<style>
+:root{--blue:#1e5bb8;--blue2:#e7effb;--ink:#232d3d;--mut:#6e798a;--bg:#fbfaf6;--card:#FFFFFF;--line:#e6e3d9;--on:#FFFFFF;--ok:#2e9d62;--warn:#f2c14e;--bad:#d4675a;--pink:#e7effb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#8fb4ea;--blue2:#243349;--ink:#e8edf5;--mut:#9aa6b8;--bg:#151c28;--card:#1d2736;--line:#2f3b4e;--on:#0f1722}}
+:root[data-theme="dark"]{--blue:#8fb4ea;--blue2:#243349;--ink:#e8edf5;--mut:#9aa6b8;--bg:#151c28;--card:#1d2736;--line:#2f3b4e;--on:#0f1722}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:19px;color:var(--blue);margin-right:auto;cursor:pointer;letter-spacing:.5px}.logo small{font-weight:500;color:var(--mut);font-size:12px;margin-left:6px}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:100%}nav a{padding:7px 12px;border-radius:99px;color:var(--mut);text-decoration:none;white-space:nowrap;font-weight:500}nav a.on{background:var(--blue);color:var(--on)}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 70px}
+h1{font-size:28px;font-weight:900;line-height:1.25;margin:0 0 8px}h2{font-size:19px;margin:22px 0 10px}h3{margin:0 0 6px;font-size:16px}
+.btn{border:0;background:var(--blue);color:var(--on);padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:700;transition:transform .15s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--blue2);color:var(--blue)}.btn.sm{padding:5px 11px;font-size:13px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{background:linear-gradient(135deg,var(--blue),#7a9585);color:var(--on);border-radius:24px;padding:26px 22px;display:grid;gap:16px}.hero p{margin:0;opacity:.9;max-width:46ch}
+.hero .btn{background:var(--on);color:var(--blue)}.hero .btn.ghost{background:rgba(255,255,255,.18);color:var(--on)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.bar{height:10px;background:var(--blue2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .5s}
+.filters{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 3px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 10px 24px rgba(29,79,159,.18)}
+.card.dim .cv{filter:grayscale(.55) brightness(.85)}.card.dim{opacity:.88}
+.cv{aspect-ratio:3/4;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.cv:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 65%);opacity:.5;pointer-events:none}
+.cv b{font-size:17px;line-height:1.3;font-weight:900}.cv span{font-size:12px;opacity:.9}
+.ci{padding:9px 11px;font-size:13px}.ci strong{display:block;font-size:14px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--blue2);color:var(--blue)}.tag.ok{background:#e1e9dd;color:#4c6a47}.tag.no{background:#eee;color:#777}.tag.w{background:#efe4d6;color:#7d5a35}
+.fav{position:absolute;top:8px;right:8px;z-index:2;background:rgba(255,255,255,.92);border-radius:99px;padding:2px 8px;font-size:12px;color:#c23}
+.ov{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.md{background:var(--card);border-radius:22px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px;animation:flip .5s}
+@keyframes flip{from{transform:perspective(900px) rotateY(90deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.md{animation:none}.card,.btn{transition:none}}
+.two{display:grid;gap:18px;grid-template-columns:1fr}@media(min-width:760px){.two{grid-template-columns:260px 1fr}.hero{grid-template-columns:1.4fr 1fr;align-items:center}}
+.ls{display:grid;gap:10px}.ls .box{display:grid;gap:6px}.price{font-size:22px;font-weight:900;color:var(--blue)}
+.demo{background:#efe4d6;color:#7d5a35;border-radius:10px;padding:6px 11px;font-size:13px;margin:8px 0}
+.stat{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.stat .box b{display:block;font-size:26px;color:var(--blue);font-weight:900}
+.chips label{display:inline-flex;gap:5px;align-items:center;margin:0 6px 6px 0;padding:5px 11px;border:1px solid var(--line);border-radius:99px;color:var(--ink);cursor:pointer}.chips input{width:auto}
+.step{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--mut)}.step.done{color:var(--ok)}.step.run{color:var(--blue);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:30;font-weight:500}
+.hbar{display:grid;grid-template-columns:90px 1fr 50px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.hbar i{display:block;height:14px;background:linear-gradient(90deg,#2a9d8f,#5bc0be);border-radius:7px}
+.av{width:64px;height:64px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:30px}
+.star{cursor:pointer;font-size:22px;color:var(--warn)}
+.dsp{font-family:"Bricolage Grotesque","Noto Sans TC",sans-serif}
+.sc,.card{box-shadow:0 1px 2px rgba(35,45,61,.06),0 8px 24px -12px rgba(35,45,61,.25)}
+.hero2{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(135deg,#1e5bb8,#2d8ac4);color:#fff;padding:28px 22px;display:grid;gap:22px}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+.hero2>*{position:relative}.hero2 h1{font-size:34px;line-height:1.15}
+.pill{display:inline-flex;gap:6px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:13px;margin-bottom:10px}
+.hs{display:flex;gap:8px;margin-top:16px;max-width:440px}.hs input{height:44px;border-radius:14px;border:0;color:#232d3d}.hs button{height:44px;border:0;border-radius:14px;background:#f2c14e;color:#3a2c00;font-weight:700;padding:0 18px;cursor:pointer}
+.fan{display:none;position:relative;height:270px}.fan .card{position:absolute;left:50%;top:0;width:150px;margin-left:-75px}
+.fan .card:nth-child(1){transform:translateX(-70px) rotate(-10deg)}.fan .card:nth-child(3){transform:translateX(70px) rotate(10deg)}.fan .card:hover{transform:translateY(-8px) rotate(0);z-index:3}
+@media(min-width:760px){.hero2{grid-template-columns:1.2fr 1fr;align-items:center}.fan{display:block}}
+.qa{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px}.qa a{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.qa .ic{width:42px;height:42px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-size:20px}.qa .ar{margin-left:auto;transition:transform .2s}.qa a:hover .ar{transform:translateX(4px)}
+.colg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.chip{display:inline-flex;gap:5px;align-items:center;margin:4px 4px 0 0;padding:3px 10px;border-radius:99px;background:var(--blue2);color:var(--blue);font-size:13px;cursor:pointer;border:0}.chip i{font-style:normal;background:var(--blue);color:var(--on);border-radius:99px;padding:0 7px;font-size:11px}
+.g5{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}@media(min-width:640px){.g5{grid-template-columns:repeat(3,1fr)}}@media(min-width:1000px){.g5{grid-template-columns:repeat(5,1fr)}}
+.cvg{position:relative;aspect-ratio:3/4;overflow:hidden;color:#fff}.cvg .sp{position:absolute;inset:0 auto 0 0;width:10px}.cvg .c1{position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%}.cvg .c2{position:absolute;right:12px;bottom:34px;width:40px;height:40px;border-radius:8px;transform:rotate(12deg)}
+.cvg .tx{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12px 12px 34px 20px}.cvg .tx>span{font-size:10px;letter-spacing:.12em;opacity:.85;margin-top:24px}.cvg b{display:block;line-height:1.25}.cvg small{display:block;opacity:.85;margin-top:3px}
+.bd{position:absolute;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(20,28,40,.55);color:#fff;font-weight:600}.bd.ok{background:#2e9d62}.bd.bl{background:#1e5bb8}
+.hrt{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#8a94a4;cursor:pointer;font-size:16px}.hrt.on{color:#ec6a5a}
+.card.own{box-shadow:0 0 0 2px #f2c14e}.card.dim{opacity:.78}.card.dim .cvg{filter:saturate(.65)}.card.dim:hover{opacity:1}.card.dim:hover .cvg{filter:none}
+.card.add{display:grid;place-items:center;text-align:center;min-height:200px;border:2px dashed var(--line);box-shadow:none;background:transparent;color:var(--mut);font-weight:700}
+.pillb{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer}.pillb.on{background:var(--blue);color:var(--on);border-color:var(--blue)}
+body{overflow-x:hidden}
+header{background:var(--bg);border-bottom:0;padding:10px max(14px,calc(50vw - 550px))}
+.logo{display:flex;align-items:center;gap:10px;line-height:1.15;font-size:20px}.logo small{display:block;margin:0;font-size:12px}.lg{width:46px;height:46px;border-radius:50%;background:#1e5bb8;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+nav a.on{background:var(--blue2);color:var(--blue)}nav a.gr{color:#2e9d62}
+.hero2{margin:-18px calc(50% - 50vw) 0;border-radius:0;background:linear-gradient(120deg,#0a4f9f,#0079b4);padding:64px max(18px,calc(50vw - 536px));min-height:420px}
+.dots{display:none}.hero2 h1{font-size:clamp(28px,4.2vw,46px);font-weight:800;line-height:1.25}.hero2 p{color:#cfe3f6!important;font-size:18px}
+.sb{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:0 20px;height:58px}.sb input{border:0;background:none;height:100%;padding:0;outline:0;color:#232d3d}.hs{max-width:640px}.hs button{height:58px;border-radius:18px}
+.fan{height:340px}.fc{position:absolute;left:50%;top:40px;width:190px;margin-left:-95px;background:#fff;padding:9px;border-radius:28px;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);cursor:pointer;transition:transform .3s}.fc .cvg{border-radius:20px}
+.fc:nth-child(1){transform:translateX(-105px) rotate(-10deg)}.fc:nth-child(2){transform:translateX(0) rotate(-2deg)}.fc:nth-child(3){transform:translateX(105px) rotate(10deg)}.fc:hover{transform:translateY(-10px) rotate(0);z-index:4}
+.qa .box{border-radius:30px;padding:20px 24px}.qa .ic{width:54px;height:54px;border-radius:50%}
+.sc{border-radius:30px}.card{border-radius:28px;padding:10px}.card .cvg{border-radius:20px}.card .ci{padding:12px 6px 4px}
+.bd.dsp{background:rgba(255,255,255,.92);color:#232d3d}
+.filters select,.filters>.fi{border-radius:99px;height:52px;padding:0 20px}.filters .fi{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card)}.fi input{border:0;height:100%;padding:0;background:none;outline:0}
+.pillb{padding:9px 20px;font-size:15px}.pillb.gp.on{background:#0f4c9a;color:#fff;border-color:#0f4c9a}.vp{border:0;background:none;color:var(--mut)}.vp.on{background:#f2c14e;color:#3a2c00;font-weight:700}.sep{width:1px;height:26px;background:var(--line);margin:0 6px}
+.fan{height:290px}.fc{width:160px;margin-left:-80px;padding:7px;border-radius:24px;box-shadow:0 6px 14px -8px rgba(0,0,0,.4);transition:transform .2s;will-change:transform}.fc .cvg{border-radius:18px}
+.fc:nth-child(1){transform:translateX(-88px) rotate(-8deg)}.fc:nth-child(3){transform:translateX(88px) rotate(8deg)}.fc:hover{transform:translateY(-4px) rotate(0)}
+.card{transition:transform .2s}.card:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(35,45,61,.06),0 8px 24px -12px rgba(35,45,61,.25)}.card.own:hover{box-shadow:0 0 0 2px #f2c14e}
+.fc{transition:none}.fc:nth-child(1){--x:-88px;--r:-8deg;transform:translateX(var(--x)) rotate(var(--r))}.fc:nth-child(2){--x:0px;--r:-2deg;transform:translateX(var(--x)) rotate(var(--r))}.fc:nth-child(3){--x:88px;--r:8deg;transform:translateX(var(--x)) rotate(var(--r))}
+.fc:hover{transform:translateX(var(--x)) rotate(var(--r));animation:sway .7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(var(--x)) rotate(calc(var(--r) - 1.2deg))}to{transform:translateX(var(--x)) rotate(calc(var(--r) + 1.2deg))}}
+@media(prefers-reduced-motion:reduce){.fc:hover{animation:none}}
+.filters{align-items:center}.filters .fi{margin:0;font-size:15px;color:var(--ink)}.filters select{margin:0}
+.stat .box{border-radius:30px;text-align:center;padding:18px 10px}
+.back{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 6px;margin-bottom:8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;box-shadow:0 1px 2px rgba(35,45,61,.06);transition:background .2s}.back span{width:28px;height:28px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center}.back:hover{background:var(--blue2)}
+.md.wide{max-width:780px;padding:0;animation:pop .25s}@keyframes pop{from{transform:scale(.96);opacity:0}}
+.dtop{display:grid;gap:20px;padding:24px;grid-template-columns:1fr}@media(min-width:640px){.dtop{grid-template-columns:230px 1fr}}
+.dcv{max-width:230px}.dcv .cvg{border-radius:22px;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}.dl dt{color:var(--mut)}.dl dd{margin:0}
+.dbot{background:var(--bg);padding:20px 24px 26px;border-top:1px solid var(--line)}
+.sr{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px 20px}
+.ch{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.ch.ex{border-style:dashed;color:var(--blue);border-color:var(--blue)}
+.btn.bo{border:1.5px solid var(--blue);background:var(--card);color:var(--ink)}
+a.btn{display:inline-block;text-decoration:none}
+.empty{text-align:center;padding:28px 20px;background:var(--card);border:2px dashed var(--line);border-radius:26px}.empty .ei{width:56px;height:56px;border-radius:50%;background:var(--blue2);display:grid;place-items:center;font-size:26px;margin:0 auto 10px}.empty p{color:var(--mut);margin:4px 0 14px}
+.slink{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:2px 6px 2px 2px;border-radius:99px;cursor:pointer;color:inherit;transition:background .15s}.slink:hover{background:var(--blue2)}
+.sav{width:32px;height:32px;border-radius:50%;background:var(--blue2);color:var(--blue);display:inline-grid;place-items:center;flex-shrink:0;border:1px solid var(--line)}
+.sav.lg-av{width:64px;height:64px;background:var(--bg);color:var(--mut)}
+.md-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.md-sec{padding:16px 0;border-bottom:1px solid var(--line)}.md-sec:last-of-type{border-bottom:0;padding-bottom:8px}
+.badge-done{background:#d9f2e6;color:#1f7a55;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.rstars{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}
+.rstar{background:none;border:0;padding:2px;cursor:pointer;font-size:34px;line-height:1;color:#d5dae2;transition:transform .12s,color .12s}.rstar.on{color:#f5b82e}.rstar:hover{transform:scale(1.12)}
+.rtxt{width:100%;min-height:112px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+.rbtn{width:100%;padding:12px 16px;border-radius:14px;border:0;background:var(--blue);color:var(--on);font-weight:700;font-size:16px;cursor:pointer;margin-top:10px}.rbtn:hover{opacity:.93}
+.sh-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}
+.sh-stats b{display:block;font-size:24px;font-weight:900;line-height:1.2}.sh-stats small{color:var(--mut);font-size:13px}
+.sh-rev{padding:12px 0;border-bottom:1px solid var(--line)}.sh-rev:last-child{border-bottom:0;padding-bottom:0}
+.sh-items{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.sh-item{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s}.sh-item:hover{transform:translateY(-2px);border-color:var(--blue)}
+.sh-item b{display:block;margin-top:6px;font-size:14px}.sh-item small{color:var(--mut);font-size:13px}
+.md-note{color:var(--mut);font-size:12px;margin:10px 0 0}
+</style></head><body>
+<header><div class="logo" onclick="location.hash='home'"><span class="lg">RE:</span><div><b>RE:BOOK</b><small>書適圈・中原大學</small></div></div>
+<nav id="nav"></nav></header>
+<main id="app"></main><div id="ov"></div>
+<script>
+/* ===== 資料層：未來可替換為 Supabase（supabase.from('books').select()）===== */
+/* ===== 單一資料來源 (SSOT)：學院／系所 =====
+學院與系所名稱依中原大學公開資料整理（學校簡介載明共 9 個學院）；新增系所只需改這裡。
+「智慧運算與量子資訊學院」的學士班名單尚未核對官方資料，故暫為空白。*/
+const CATALOG=[
+{name:"理學院",units:["應用數學系","物理學系","化學系","心理學系","生物科技學系"]},
+{name:"工學院",units:["化學工程學系","土木工程學系","機械工程學系","生物醫學工程學系","環境工程學系"]},
+{name:"商學院",units:["企業管理學系","國際經營與貿易學系","會計學系","資訊管理學系","財務金融學系","商學院學士學位學程","中原大學美國天普大學商學管理雙學士學位學程"]},
+{name:"設計學院",units:["建築學系","商業設計學系","室內設計學系","地景建築系","英國牛津布魯克斯大學建築及都市設計雙學士學位學程"]},
+{name:"人文與教育學院",units:["特殊教育學系","應用外國語文學系","應用華語文學系"]},
+{name:"法學院",units:["財經法律學系"]},
+{name:"電機資訊學院",units:["工業與系統工程學系","電子工程學系","資訊工程學系","電機工程學系","智慧運算與大數據學士班","中原大學美國威大密爾瓦基分校電機與資訊工程雙學士學位學程"]},
+{name:"智慧運算與量子資訊學院",units:["智慧運算與量子資訊學系"]},
+{name:"半導體產業學院",units:["半導體產業學士學位學程"]}];
+const DEPT_GROUPS={
+ "工業與系統工程學系":["管理組","工程組"],
+ "物理學系":["物理組","光電與材料科學組"],
+ "化學系":["化學組","材料化學組"],
+ "化學工程學系":["綠能製程組","生化工程組","材料工程組"],
+ "企業管理學系":["服務業管理組","高科技業管理組","工商管理組"],
+ "商業設計學系":["商業設計組","產品設計組"]
+};
+const HERO_SLOGANS=[
+ "預算有限照樣買，二手書海任你採。",
+ "讓好書繼續流浪，把知識傳到遠方。",
+ "每一頁都有溫度，下一站由你守護。",
+ "舊書換新主，閱讀不落幕。",
+ "銅板價格挖好書，省錢閱讀不認輸。",
+ "經典好書不嫌舊，超值優惠隨你湊。",
+ "讀完別當裝飾品，一鍵轉手變現金。",
+ "買書賣書一指通，書櫃荷包都輕鬆。"
+];
+const HERO_SLOGAN=(()=>{
+ let last=-1;
+ try{const r=localStorage.getItem("rebook_slogan_idx");if(r!==null&&r!=="")last=Number(r);}catch{}
+ const pool=HERO_SLOGANS.map((_,i)=>i).filter(i=>i!==last);
+ const idx=pool[Math.floor(Math.random()*pool.length)];
+ try{localStorage.setItem("rebook_slogan_idx",String(idx));}catch{}
+ return HERO_SLOGANS[idx].replace("，","，<br>");
+})();
+const colOfDept=d=>(CATALOG.find(c=>c.units.includes(d))||{}).name;
+const unitKind=n=>/雙學士/.test(n)?"dual":/學士班|學位學程/.test(n)?"prog":"dept";
+const sn=d=>d.length>9?"雙學士學程":d.replace(/學系$/,"");
+const GR=["","大一","大二","大三","大四"];
+const BOOKS=[
+{id:"b1",t:"作業研究導論",a:"林志遠",pub:"示範出版社",isbn:"9789860000011",ed:"第 10 版",yr:2022,dept:"工業工程",g:3,course:"作業研究",teacher:"陳老師",np:850,c:"#1d4f9f",lib:"館藏 3 本，在架 1 本"},
+{id:"b2",t:"品質管理",a:"王美玲",pub:"示範出版社",isbn:"9789860000028",ed:"第 6 版",yr:2021,dept:"工業工程",g:2,course:"品質管理",teacher:"黃老師",np:720,c:"#2f7f9f",lib:"館藏 2 本，在架 2 本"},
+{id:"b3",t:"資料庫系統概論",a:"張家豪",pub:"示範出版社",isbn:"9789860000035",ed:"第 12 版",yr:2023,dept:"資訊管理",g:2,course:"資料庫管理",teacher:"李老師",np:980,c:"#5a4fb0",lib:"館藏 4 本，在架 0 本"},
+{id:"b4",t:"系統分析與設計",a:"周怡君",pub:"示範出版社",isbn:"9789860000042",ed:"第 9 版",yr:2022,dept:"資訊管理",g:3,course:"系統分析",teacher:"吳老師",np:890,c:"#a04f8b",lib:"館藏 1 本，在架 1 本"},
+{id:"b5",t:"電路學",a:"許文彬",pub:"示範出版社",isbn:"9789860000059",ed:"第 8 版",yr:2020,dept:"電機工程",g:1,course:"電路學",teacher:"蔡老師",np:1100,c:"#c0762f",lib:"館藏 5 本，在架 3 本"},
+{id:"b6",t:"工程數學",a:"劉建宏",pub:"示範出版社",isbn:"9789860000066",ed:"第 11 版",yr:2023,dept:"電機工程",g:2,course:"工程數學",teacher:"楊老師",np:950,c:"#3a8a5f",lib:"館藏 2 本，在架 0 本"},
+{id:"b7",t:"管理學",a:"鄭雅文",pub:"示範出版社",isbn:"9789860000073",ed:"第 14 版",yr:2022,dept:"企業管理",g:1,course:"管理學",teacher:"何老師",np:780,c:"#c04f4f",lib:"館藏 6 本，在架 4 本"},
+{id:"b8",t:"行銷學原理",a:"蕭俊傑",pub:"示範出版社",isbn:"9789860000080",ed:"第 7 版",yr:2021,dept:"企業管理",g:2,course:"行銷管理",teacher:"簡老師",np:820,c:"#d08a2f",lib:"館藏 3 本，在架 2 本"},
+{id:"b9",t:"視覺傳達設計概論",a:"葉如萍",pub:"示範出版社",isbn:"9789860000097",ed:"第 3 版",yr:2020,dept:"商業設計",g:1,course:"設計概論",teacher:"孫老師",np:680,c:"#c0508a",lib:"館藏 2 本，在架 2 本"},
+{id:"b10",t:"品牌識別設計",a:"江承恩",pub:"示範出版社",isbn:"9789860000103",ed:"第 2 版",yr:2022,dept:"商業設計",g:3,course:"品牌設計",teacher:"魏老師",np:1050,c:"#2a2f6b",lib:"館藏 1 本，在架 0 本"}];
+/* ===== 系所 × 年級 × 課程 × 書籍 關聯（模擬／示範資料，非中原大學實際開課或指定教材）=====
+一門課可對應多個系所與年級，一門課可有多本書；書的學院／系所／年級／課程一律由此推導。 */
+const COURSES=[],TONES=["#5F7C8E","#7A8F74","#98777A","#7C7D9B","#9A8461","#628886","#8F7690","#76817B","#8B7767","#6A7F98"];
+const cr=(depts,g,name,books,teacher="示範老師")=>COURSES.push({id:"c"+COURSES.length,depts,g,name,teacher,books});
+const nb=(n,t,np)=>BOOKS.push({id:"b"+n,t,a:"示範作者 "+n,pub:"示範出版社",isbn:"9789861"+(100000+n),ed:"第 1 版",yr:2023,np,lib:"示範資料：館藏待串接"});
+const IE="工業與系統工程學系",EE=["電機工程學系","電子工程學系"],BA="企業管理學系",IB="國際經營與貿易學系";
+cr([IE],[3],"作業研究",["b1"],"陳老師");cr([IE,BA],[2,3],"品質管理",["b2"],"黃老師");
+cr(["資訊管理學系"],[2],"資料庫管理",["b3"],"李老師");cr(["資訊管理學系"],[3],"系統分析",["b4"],"吳老師");
+cr(EE,[1],"電路學",["b5"],"蔡老師");cr(EE,[2],"工程數學",["b6"],"楊老師");
+cr([BA,IB,"會計學系"],[1],"管理學",["b7"],"何老師");cr([BA,IB],[2],"行銷管理",["b8"],"簡老師");
+cr(["商業設計學系","室內設計學系"],[1],"設計概論",["b9"],"孫老師");cr(["商業設計學系"],[3],"品牌設計",["b10"],"魏老師");
+nb(11,"微積分",780);cr(["應用數學系","物理學系","化學系"],[1],"微積分",["b11"]);
+nb(12,"普通心理學",760);cr(["心理學系"],[1],"普通心理學",["b12"]);
+nb(13,"財務管理",880);cr(["財務金融學系","會計學系"],[2],"財務管理",["b13"]);
+nb(14,"民法概要",720);cr(["財經法律學系"],[1],"民法概要",["b14"]);
+nb(15,"實用英文寫作",650);cr(["應用外國語文學系","應用華語文學系"],[1],"英文寫作",["b15"]);
+nb(16,"結構學",920);cr(["土木工程學系"],[3],"結構學",["b16"]);
+nb(17,"建築設計概論",840);cr(["建築學系","地景建築系"],[1],"設計概論（建築）",["b17"]);
+nb(18,"資料結構",900);cr(["資訊工程學系","智慧運算與大數據學士班"],[2],"資料結構",["b18"]);
+nb(19,"普通化學",830);cr(["化學系","化學工程學系","生物科技學系"],[1],"普通化學",["b19"]);
+nb(20,"半導體元件導論",980);cr(["半導體產業學士學位學程"],[2],"半導體元件",["b20"]);
+nb(21,"特殊教育導論",700);cr(["特殊教育學系"],[1],"特殊教育導論",["b21"]);
+const relC=b=>COURSES.filter(c=>c.books.includes(b.id));
+function derive(){BOOKS.forEach((b,i)=>{const r=relC(b)[0];b.c=TONES[i%TONES.length];b.hue=(i*47+215)%360;if(r){b.dept=r.depts[0];b.g=r.g[0];b.course=r.name;b.teacher=r.teacher}})}
+derive();
+/* ===== 課程資料 CURR（使用者提供清單；books 初始為空，不含任何推測的教材／老師／ISBN）=====
+欄位：id, college, department, grade, courseName, category, source, status, note, books。原始名稱一律不修改。 */
+const CURR=[],XS="系選（選修分類）";
+const DUAL="中原大學美國威大密爾瓦基分校電機與資訊工程雙學士學位學程";
+[[IE,"IE-A","管理組",["自然科學與人工智慧導論、經濟學、微積分（上）、計算機概論（一）、工業會計、英語聽講（一）、文學經典閱讀（一）","工程經濟、機率與統計（一）、線性代數、人因工程、電子電路概論","作業研究（上）、設施規劃、設施規劃實驗、"+XS+"、行銷學、統計程式R入門、電腦輔助設計與製造、醫療品質管理、循環經濟導論、工業工程專題（一）、科技管理、多準則決策分析","工業工程實務（一）、工業工程總結實踐"]],
+[IE,"IE-B","工程組",["自然科學與人工智慧導論、微積分(上)、普通物理(一)、計算機概論(一)、工作研究、工作研究實驗、英語聽講（一）、文學經典閱讀","電路實驗、機率與統計（一）、工程圖學、電路學、電路實驗","作業研究（上）、生產計劃與管制、生產計劃與管制實驗、品質管制、品質管制實驗、"+XS+"、組織行為、製造程序、工業工程專題（一）、供應鏈管理","工業工程實務（一）、工業工程總結實踐"]],
+["電機工程學系","EE","電機工程學系",["微積分（上）、普通物理（一）、普通物理實驗（一）、計算機概論（一）、線性代數、邏輯設計與實驗、微積分（下）、普通物理（二）、普通物理實驗（二）、計算機概論（二）、電路學（一）、電路實驗、工程數學（一）","工程數學（二）、電路學（二）、電子學（一）、電子實驗、機率與統計、訊號與系統、電子學（二）、電力系統、類比電路實驗","微處理機實驗、控制工程、通信原理、電磁學、專題研究（一）","專題研究（二）"]],
+["智慧運算與大數據學士班","SC","智慧運算與大數據",["微積分（上）、微積分（下）、普通物理、普通物理實驗、計算機概論（一）、計算機概論（二）、線性代數、近代物理","電路學、電路實驗、資料結構學、工程數學（一）、機率與統計、訊號與系統、演算法、人工智慧概論、資料探勘","機器學習、深度學習、應用統計、社群網路分析、量子計算與通訊導論、量子計算平台實作、數據與運算講座（一）、專題實作（一）","數據與運算講座（二）、專題實作（二）"]],
+[DUAL,"WM","雙學士學位學程",["微積分（一）、計算機概論（一）、電機導論、普通化學、普通化學實驗、技術寫作、電資導論、計算機概論（二）、微積分（二）、普通物理（一）、普通物理實驗（一）、電路學（一）、環境藝術、文明與環境的建設","西洋弦樂器演奏賞析、工程數學（一）、微積分（三）、普通物理（二）、普通物理實驗（二）、電子學（一）、科技運作原理、全球化大議題、電路學（二）、訊號與系統機率與統計、工程倫理、創新與創業思維導論","",""]],
+["電子工程學系","EL","電子工程學系",["普通物理（一）、微積分（上）、計算機概論（一）、計算機概論實驗（一）、數位邏輯電路設計、普通物理（二）、微積分（下）、計算機概論（二）、計算機概論實驗（二）、線性代數","電路實驗、工程數學（一）、機率與統計、電子學（一）、電路學（一）、電子實驗、工程數學（二）、電子學（二）、電路學（二）","電磁學(一)、電子系統實驗、專題實作(一)","專題實作(二)"]]
+].forEach(([dept,code,src,gs])=>gs.forEach((s,i)=>{const seen={};let k=0;s.split("、").filter(Boolean).forEach(n=>{if(seen[n]){seen[n].note="原始清單重複出現 "+(++seen[n].dup)+" 次，已保留 1 筆";return}
+ const c={id:`${code}-g${i+1}-${String(++k).padStart(2,"0")}`,college:colOfDept(dept)||"待確認",department:dept,grade:i+1,courseName:n,category:n===XS?"選修分類":"待確認",source:src+"原始資料",grp:src,status:n==="訊號與系統機率與統計"?"待確認":"正常",note:n==="訊號與系統機率與統計"?"原始名稱無分隔符號，可能為兩門課，待確認":n===XS?"選修分類，非一般課程":"",dup:1,books:[]};seen[n]=c;CURR.push(c)})}));
+function cgrid(){const F=S.cf,q=F.q.trim().toLowerCase(),r=CURR.filter(c=>(!F.col||c.college===F.col)&&(!F.dept||c.department===F.dept)&&(!F.g||c.grade==F.g)&&(!q||(c.courseName+c.department+c.college).toLowerCase().includes(q)));
+ return r.length?r.map(c=>`<div class="card" data-a="gc" data-id="${c.id}"><div class="ci"><strong>${esc(c.courseName)}</strong>${esc(sn(c.department))}｜${GR[c.grade]}<br><span class="tag ${c.category==="待確認"?"w":""}">${c.category}</span> <span class="tag no">${c.books.length} 本教材</span>${c.status==="待確認"?' <span class="tag w">待確認</span>':""}<br><small>${esc(c.source)}</small></div></div>`).join(""):`<p>${F.dept&&!q?"此系所尚未匯入課程資料。":"沒有符合的課程。"}</p>`}
+function syncC(){const F=S.cf,d=$("#cdept");if(!d)return;const c=CATALOG.find(x=>x.name===F.col);d.innerHTML=deptOpts(F.col,F.dept);d.disabled=!F.col;$("#cgsel").disabled=!F.dept;$("#cgsel").value=F.g;$("#cnote").textContent=c&&!c.units.length?"此學院的學士班名單尚待核對官方資料，暫無系所。":""}
+function cl(){const l=$("#cl");if(l)l.innerHTML=CURR.filter(c=>c.department===$("#s_dept").value&&c.grade==$("#s_g").value).map(c=>`<option value="${esc(c.courseName)}">`).join("")}
+function cdetail(id){const c=CURR.find(x=>x.id===id);if(!c)return"<p>找不到這門課程。</p>";const bs=c.books.map(bk).filter(Boolean);
+ return`<a class="back" href="#courses"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>回課程瀏覽</a><h1>${esc(c.courseName)}</h1><div class="box">學院：${esc(c.college)}<br>系所：${esc(c.department)}<br>年級：${GR[c.grade]}<br>類別：${c.category}｜狀態：${c.status}<br>資料來源：${esc(c.source)}${c.note?`<br><small>備註：${esc(c.note)}</small>`:""}<br><small>課程 ID：${c.id}</small></div><h2>教材（${bs.length}）</h2>${bs.length?`<div class="grid">${bs.map(card).join("")}</div>`:`<p>目前還沒有使用者分享這門課的教材，歡迎新增第一本書！</p>`}<div class="row" style="margin-top:12px"><button class="btn" data-a="addbk" data-id="${c.id}">新增教材</button></div><div class="demo">新增教材會進入「我要上架」流程；書籍辨識目前為模擬，尚未串接 API。</div>`}
+const PLACES=["全人村","教學大樓","活動中心","正門口"],CONDS=["全新","近全新","良好","普通"];
+let LID=20,OID=1;
+const S={f:{col:"",dept:"",g:"",grp:"",q:""},fav:new Set(["b1","b3","b5"]),wish:[],
+L:[{id:1,bid:"b1",seller:"小晴 (資管四)",price:320,cond:"良好",notes:"有螢光筆畫線",rat:4.8,n:12,days:"週一至週五",times:["12:00–13:00","17:30–18:30"],places:["全人村","正門口"],type:"出售"},
+{id:2,bid:"b1",seller:"阿哲 (工工四)",price:450,cond:"近全新",notes:"無筆記，附習題解答",rat:5,n:7,days:"週二、週四",times:["10:00–12:00"],places:["教學大樓"],type:"出售"},
+{id:3,bid:"b2",seller:"Mia (工工三)",price:280,cond:"普通",notes:"大量筆記",rat:4.5,n:3,days:"週一至週三",times:["12:00–13:00"],places:["活動中心"],type:"出售"},
+{id:4,bid:"b3",seller:"柏宇 (資管四)",price:400,cond:"良好",notes:"少量畫線",rat:4.9,n:9,days:"週三、週五",times:["15:00–17:00"],places:["全人村","教學大樓"],type:"出售"},
+{id:5,bid:"b5",seller:"學長 B (電機四)",price:0,cond:"良好",notes:"捐贈給下一屆",rat:5,n:15,days:"週一至週五",times:["12:00–13:00"],places:["教學大樓"],type:"捐贈"},
+{id:6,bid:"b7",seller:"Joy (企管三)",price:260,cond:"近全新",notes:"附筆記本",rat:4.7,n:5,days:"週末",times:["13:00–15:00"],places:["正門口"],type:"出售"},
+{id:7,bid:"b9",seller:"Ken (商設四)",price:300,cond:"良好",notes:"無畫線",rat:4.6,n:4,days:"週一至週五",times:["12:00–13:00"],places:["活動中心"],type:"出售"},
+{id:8,bid:"b8",seller:"Amy (企管四)",price:350,cond:"普通",notes:"有畫線與筆記",rat:4.2,n:2,days:"週二至週四",times:["17:00–18:00"],places:["全人村"],type:"交換"}],
+O:[{id:100,bid:"b4",seller:"Leo (資管四)",price:380,place:"全人村",time:"12:00–13:00",st:2,rated:false,review:""}]};
+S.cf={col:"",dept:"",g:"",grp:"",q:""};S.own=new Set();
+const SELLERS={
+ "小晴 (資管四)":{joined:"2025 年 9 月",completed:16,n:12,rat:4.8,reviews:[{buyer:"匿名買家 A",rat:5,text:"書況保存得很好，約面交很準時！"},{buyer:"匿名買家 B",rat:5,text:"螢光筆畫線都是重點，非常實用。"}]},
+ "阿哲 (工工四)":{joined:"2025 年 9 月",completed:9,n:7,rat:5.0,reviews:[{buyer:"匿名買家 A",rat:5,text:"幾乎全新，還附習題解答太讚了！"},{buyer:"匿名買家 B",rat:5,text:"回覆很快，交易過程很順利。"}]},
+ "Mia (工工三)":{joined:"2026 年 2 月",completed:5,n:3,rat:4.5,reviews:[{buyer:"匿名買家 A",rat:5,text:"筆記整理得很詳細，省很多複習時間。"},{buyer:"匿名買家 B",rat:4,text:"價格合理，書頁完整。"}]},
+ "柏宇 (資管四)":{joined:"2024 年 9 月",completed:14,n:9,rat:4.9,reviews:[{buyer:"匿名買家 A",rat:5,text:"書況良好，學長人很親切！"},{buyer:"匿名買家 B",rat:5,text:"溝通順暢，推薦的賣家。"}]},
+ "學長 B (電機四)":{joined:"2024 年 9 月",completed:21,n:15,rat:5.0,reviews:[{buyer:"匿名買家 A",rat:5,text:"感謝學長無私捐贈，幫大忙了！"},{buyer:"匿名買家 B",rat:5,text:"書況比預期還新，非常感謝。"}]},
+ "Joy (企管三)":{joined:"2026 年 2 月",completed:7,n:5,rat:4.7,reviews:[{buyer:"匿名買家 A",rat:5,text:"附贈的筆記本寫得很用心！"},{buyer:"匿名買家 B",rat:4,text:"面交很順利，書況近全新。"}]},
+ "Ken (商設四)":{joined:"2025 年 9 月",completed:6,n:4,rat:4.6,reviews:[{buyer:"匿名買家 A",rat:5,text:"頁面完全乾淨沒有畫線，超棒。"},{buyer:"匿名買家 B",rat:4,text:"準時面交，推！"}]},
+ "Amy (企管四)":{joined:"2025 年 9 月",completed:4,n:2,rat:4.2,reviews:[{buyer:"匿名買家 A",rat:4,text:"有筆記可參考，價格實惠。"},{buyer:"匿名買家 B",rat:4,text:"溝通順利，面交方便。"}]},
+ "Leo (資管四)":{joined:"2026 年 9 月",completed:35,n:28,rat:4.9,reviews:[{buyer:"匿名買家 A",rat:5,text:"書況保存得很好，出貨速度也很快！"},{buyer:"匿名買家 B",rat:5,text:"價格合理，交易過程很順利。"}]},
+ "書蟲小原 (我)":{joined:"2025 年 9 月",completed:12,n:12,rat:4.8,reviews:[{buyer:"匿名買家 A",rat:5,text:"書況乾淨，面交很準時。"},{buyer:"匿名買家 B",rat:5,text:"回覆迅速，交易愉快！"}]}
+};
+const avSvg=(sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
+const sellerBtn=(name)=>`<button type="button" class="slink" data-a="seller" data-seller="${esc(name)}" title="點擊查看賣家歷史交易"><span class="sav">${avSvg(17)}</span><b>${esc(name)}</b></button>`;
+const ST=["等待賣家確認","已確認預約","等待面交","交易完成","已取消"];
+const $=s=>document.querySelector(s),bk=id=>BOOKS.find(b=>b.id===id);
+const stock=id=>S.L.filter(l=>l.bid===id&&!l.mine||l.bid===id&&l.mine);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+
+/* ===== 服務層（串接 ZXing 條碼辨識 + Google Books + Gemini Vision AI）===== */
+const GEMINI_KEY_STORAGE="rebook_gemini_key";
+const getGeminiKey=()=>{try{return localStorage.getItem(GEMINI_KEY_STORAGE)||""}catch{return""}};
+const setGeminiKey=k=>{try{k?localStorage.setItem(GEMINI_KEY_STORAGE,k.trim()):localStorage.removeItem(GEMINI_KEY_STORAGE)}catch{}};
+async function imgToJpegBase64(file,maxDim=1280){
+ const img=await createImageBitmap(file);
+ const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+ const cv=document.createElement("canvas");
+ cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+ cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+ const dataUrl=cv.toDataURL("image/jpeg",0.84);
+ return{mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
+}
+const API={
+ async tryBarcode(file){
+  if(!file||typeof ZXing==="undefined")return null;
+  try{
+    const img=await createImageBitmap(file);
+    const cv=document.createElement("canvas");
+    cv.width=img.width;cv.height=img.height;
+    cv.getContext("2d").drawImage(img,0,0);
+    const hints=new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.CODE_128]]]);
+    const reader=new ZXing.MultiFormatReader();reader.setHints(hints);
+    const lum=new ZXing.HTMLCanvasElementLuminanceSource(cv);
+    const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
+    return reader.decode(bmp).getText();
+  }catch{return null}
+ },
+ async ocr(file){
+  const isbn=await API.tryBarcode(file);
+  if(isbn)return{text:isbn,isbn};
+  throw new Error("未能辨識條碼，請改用「輸入 ISBN」或設定 Gemini AI 辨識");
+ },
+ async visionAnalyze(files){
+  const key=getGeminiKey();
+  if(!key)return null;
+  const parts=[{text:`你是台灣大學二手教科書平台的 AI 書籍辨識專家。請分析附圖（可能是書籍封面、封底或內頁書況照片），並只回傳 JSON 物件，欄位如下：
+{
+  "title": "書名（繁體中文或原文完整書名，無法辨識則空字串）",
+  "author": "作者（多位請用、分隔，無法辨識則空字串）",
+  "publisher": "出版社（無法辨識則空字串）",
+  "edition": "版次（如 第 5 版，無則空字串）",
+  "year": 0,
+  "isbn": "若照片中可見 ISBN 10或13碼純數字，無則空字串",
+  "condition": "只能是 全新、近全新、良好、普通 四者之一",
+  "conditionNotes": "一句簡短繁體中文描述觀察到的書況、筆記或畫線（例如：封面微折，內頁有少量螢光筆畫線）",
+  "reason": "15~30字繁體中文說明推薦此書況等級的依據"
+}`}];
+  for(const f of files){
+    const b64=await imgToJpegBase64(f);
+    parts.push({inlineData:b64});
+  }
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",temperature:0.2}})});
+  if(!r.ok){
+    const errTxt=await r.text().catch(()=>"");
+    throw new Error(`Gemini API 錯誤 (${r.status})：${errTxt.slice(0,120)||"請檢查 API Key 是否有效"}`);
+  }
+  const j=await r.json();
+  const raw=j.candidates?.[0]?.content?.parts?.[0]?.text||"{}";
+  try{return JSON.parse(raw)}catch{
+    const m=raw.match(/\{[\s\S]*\}/);
+    if(m)return JSON.parse(m[0]);
+    throw new Error("AI 回傳格式無法解析");
+  }
+ },
+ async lookupIsbn(isbn){
+  const clean=String(isbn||"").replace(/[^0-9Xx]/g,"");
+  if(!clean)return null;
+  const local=BOOKS.find(x=>x.isbn===clean);
+  if(local)return{...local};
+  try{
+    const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${clean}`);
+    const j=await r.json();
+    if(!j.items?.length)return null;
+    const info=j.items[0].volumeInfo;
+    const rawCover=info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||null;
+    const cover=rawCover?rawCover.replace(/^http:/,"https:"):null;
+    return{t:info.title||"",a:(info.authors||[]).join("、"),pub:info.publisher||"",isbn:clean,ed:"—",yr:parseInt(info.publishedDate)||2020,dept:"",g:1,course:"",np:0,c:"#4a6f8a",lib:"請至圖書館系統查詢",cover};
+  }catch{return null}
+ },
+ async lookupTitle(title){
+  if(!title)return null;
+  try{
+    const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${encodeURIComponent(title)}&maxResults=1`);
+    const j=await r.json();
+    if(!j.items?.length)return null;
+    const info=j.items[0].volumeInfo;
+    const rawCover=info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||null;
+    const cover=rawCover?rawCover.replace(/^http:/,"https:"):null;
+    const isbnObj=(info.industryIdentifiers||[]).find(x=>x.type==="ISBN_13")||(info.industryIdentifiers||[])[0];
+    return{t:info.title||"",a:(info.authors||[]).join("、"),pub:info.publisher||"",isbn:isbnObj?isbnObj.identifier:"",yr:parseInt(info.publishedDate)||0,cover};
+  }catch{return null}
+ },
+ async analyzePhotos(coverFile,condFile){
+  const files=[coverFile,condFile].filter(Boolean);
+  if(!files.length)throw new Error("請先選擇至少一張照片");
+  const barcodeIsbn=coverFile?await API.tryBarcode(coverFile):null;
+  const key=getGeminiKey();
+  if(!key&&!barcodeIsbn)throw new Error("未偵測到條碼，且尚未設定 Gemini API Key。請上方設定 API Key 啟用 AI 辨識，或改用「輸入 ISBN」。");
+  const ai=key?await API.visionAnalyze(files):null;
+  const isbn=barcodeIsbn||(ai?.isbn||"").replace(/[^0-9Xx]/g,"");
+  let gb=isbn?await API.lookupIsbn(isbn):null;
+  if(!gb&&ai?.title)gb=await API.lookupTitle(ai.title);
+  const cond=CONDS.includes(ai?.condition)?ai.condition:"良好";
+  return{
+    t:ai?.title||gb?.t||"（查無書名，請手動輸入）",
+    a:ai?.author||gb?.a||"—",
+    pub:ai?.publisher||gb?.pub||"—",
+    isbn:isbn||gb?.isbn||"",
+    ed:ai?.edition||gb?.ed||"—",
+    yr:ai?.year||gb?.yr||2020,
+    dept:gb?.dept||"",
+    g:gb?.g||1,
+    course:gb?.course||"",
+    np:gb?.np||0,
+    c:gb?.c||"#4a6f8a",
+    lib:gb?.lib||"請至圖書館系統查詢",
+    cover:gb?.cover||S.sell?.img||null,
+    cond,
+    condNotes:ai?.conditionNotes||"",
+    aiReason:ai?.reason||"",
+    aiUsed:!!ai
+  };
+ }
+};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===== 元件 ===== */
+function card(b){const l=stock(b.id),paid=l.map(x=>x.price),min=l.length?Math.min(...paid):null,f=S.fav.has(b.id);
+ return`<div class="card ${f?"":"dim"}" data-a="peek" data-id="${b.id}">${f?'<span class="fav">♥ 已收藏</span>':""}
+ <div class="cv" style="background:linear-gradient(150deg,${b.c},#3f4a52)"><span>${esc(sn(b.dept))}｜${GR[b.g]}</span><b>${esc(b.t)}</b><span>${esc(b.a)}</span></div>
+ <div class="ci"><strong>${esc(b.course)}</strong>${l.length?`<span class="tag ok">可購買</span> ${min===0?"免費":"NT$"+min+" 起"}<br><small>${l.length} 位校內賣家</small>`:`<span class="tag no">暫無庫存</span>`}</div></div>`}
+function grid(){const F=S.f,q=F.q.toLowerCase();
+ const hf=F.col||F.dept||F.g,r=BOOKS.filter(b=>{const rc=relC(b);return(!hf||rc.some(c=>(!F.col||c.depts.some(d=>colOfDept(d)===F.col))&&(!F.dept||c.depts.includes(F.dept))&&(!F.g||c.g.includes(+F.g))))&&(!q||[b.t,b.a,b.isbn,...rc.map(c=>c.name)].some(x=>x.toLowerCase().includes(q)))});
+ return r.length?r.map(card).join(""):`<p>找不到符合的書。可以到「個人中心」新增許願清單，有人上架時通知你。</p>`}
+const prog=()=>{const n=new Set([...S.fav,...S.own]).size,p=Math.round(n/BOOKS.length*100);return`<div class="row"><b>圖鑑收藏 ${n} / ${BOOKS.length}</b><span class="grow"></span><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div>`};
+
+/* ===== 頁面 ===== */
+const P={
+home:()=>`<div class="hero"><div><h1>把課程用書<br>收進你的圖鑑</h1><p>依系所、年級找到課程用書，拍照上架，讓教材在中原大學各年級之間持續流通。</p><div class="row" style="margin-top:14px"><button class="btn" onclick="location.hash='catalog'">瀏覽書籍圖鑑</button><button class="btn ghost" onclick="location.hash='sell'">拍照上架</button></div></div>
+ <div class="box" style="background:rgba(255,255,255,.14);border:0;color:var(--on)">${prog()}<p style="margin-top:8px;font-size:13px">目前校內共 ${S.L.length} 筆上架</p></div></div>
+ <div class="demo">示範原型：書籍、賣家與數據皆為模擬資料，尚未連接 Supabase 或任何真實服務。</div>
+ <h2>最新上架的課程用書</h2><div class="grid">${BOOKS.filter(b=>stock(b.id).length).slice(0,6).map(card).join("")}</div>
+ <h2>從學院開始找</h2><div class="row">${CATALOG.map(c=>`<button class="btn ghost" data-a="goC" data-c="${c.name}">${c.name}</button>`).join("")}</div>`,
+catalog:()=>{const F=S.f;return`<h1>書籍圖鑑</h1><div class="demo">課程與書籍關聯為模擬／示範資料，並非中原大學實際開課或指定教材。</div><div class="box"><div class="filters">
+ <select data-f="col"><option value="">① 選擇學院</option>${CATALOG.map(c=>`<option ${F.col===c.name?"selected":""}>${c.name}</option>`).join("")}</select>
+ <select data-f="dept" id="dept"></select>
+ <select data-f="g" id="gsel"><option value="">③ 全部年級</option>${[1,2,3,4].map(g=>`<option value="${g}">${GR[g]}</option>`).join("")}</select>
+ <input data-f="q" placeholder="課程、書名、作者或 ISBN" value="${esc(F.q)}"></div><small id="fnote"></small><div style="margin-top:12px">${prog()}</div></div><div class="grid" id="grid">${grid()}</div>`},
+sell:()=>{const z=S.sell||(S.sell={mode:"photo",step:0,steps:[],data:null,img:null,coverFile:null,condFile:null,condImg:null,showKey:false});
+ const hasKey=!!getGeminiKey();
+ return`<h1>AI 智慧辨識上架</h1><div class="demo">支援 AI 影像辨識（無條碼封面＋書頁書況評級）、條碼掃描與 Google Books 書目查詢。</div>
+ <div class="box" style="margin-bottom:12px">
+  <div class="row" style="justify-content:space-between">
+   <div class="row" style="gap:8px"><b>🤖 AI 影像辨識（Gemini Vision）</b><span class="tag ${hasKey?"ok":"w"}">${hasKey?"✓ 已啟用":"未設定 Key"}</span></div>
+   <button class="btn sm ghost" data-a="toggleKey">${z.showKey?"收起設定":hasKey?"更換 API Key":"設定 API Key"}</button>
+  </div>
+  ${(!hasKey||z.showKey)?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+   <small style="color:var(--mut);display:block;margin-bottom:6px">貼上你的 Gemini API Key（僅儲存在本機瀏覽器，用於直接辨識封面與書況）。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">免費取得 API Key ↗</a></small>
+   <div class="row"><input id="gkey" type="password" class="grow" placeholder="AIza..." value="${esc(getGeminiKey())}"><button class="btn sm" data-a="saveKey">儲存</button>${hasKey?`<button class="btn sm ghost" data-a="clearKey">清除</button>`:""}</div>
+  </div>`:""}
+ </div>
+ <div class="box"><div class="row"><button class="btn ${z.mode==="photo"?"":"ghost"}" data-a="mode" data-m="photo">📸 AI 拍照／上傳</button><button class="btn ${z.mode==="isbn"?"":"ghost"}" data-a="mode" data-m="isbn">輸入 ISBN</button><button class="btn ${z.mode==="cam"?"":"ghost"}" data-a="mode" data-m="cam">📷 相機掃條碼</button></div>
+ ${z.mode==="photo"?`<div class="two" style="margin-top:12px">
+  <div class="box" style="background:var(--bg)">
+   <label style="margin-top:0">① 書籍封面照片（免條碼可辨識）</label>
+   <input type="file" accept="image/*" capture="environment" id="fileCover">
+   ${z.img?`<img src="${esc(z.img)}" alt="封面預覽" style="margin-top:8px;width:100%;max-height:180px;object-fit:contain;border-radius:10px;background:#0001">`:`<small style="color:var(--mut);display:block;margin-top:6px">拍下書本正面或封底條碼</small>`}
+  </div>
+  <div class="box" style="background:var(--bg)">
+   <label style="margin-top:0">② 書頁／書況照片（選填）</label>
+   <input type="file" accept="image/*" capture="environment" id="fileCond">
+   ${z.condImg?`<img src="${esc(z.condImg)}" alt="書況預覽" style="margin-top:8px;width:100%;max-height:180px;object-fit:contain;border-radius:10px;background:#0001">`:`<small style="color:var(--mut);display:block;margin-top:6px">拍下內頁畫線、筆記或磨損處，AI 將推薦書況等級</small>`}
+  </div>
+ </div>
+ <div class="row" style="margin-top:12px">
+  <button class="btn" data-a="aiScan" ${(!z.coverFile&&!z.condFile)?"disabled style='opacity:.5;cursor:not-allowed'":""}>✨ 開始 AI 智慧辨識</button>
+  ${(z.coverFile||z.condFile)?`<button class="btn ghost" data-a="clrPhotos">清除重選</button>`:""}
+ </div>`:z.mode==="cam"?`<label>對準書本背面條碼，系統將自動辨識</label><video id="camv" style="width:100%;border-radius:10px;max-height:300px;background:#000" autoplay muted playsinline></video><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="stopCam">停止相機</button></div>`:`<label>ISBN（13碼或10碼）</label><div class="row"><input id="isbn" class="grow" placeholder="978…"><button class="btn" data-a="scan">查詢書目</button></div>`}
+ <div id="pipe" style="margin-top:10px">${z.steps.map(s=>`<div class="step ${s[1]}">${s[1]==="done"?"✓":s[1]==="run"?"◌":s[1]==="err"?"✕":"○"} ${s[0]}</div>`).join("")}</div></div>
+ ${z.data?sellForm(z.data):""}`},
+courses:()=>{const F=S.cf;return`<h1>課程瀏覽</h1><div class="demo">課程名稱依提供的清單匯入；未提供必修／選修者標示為待確認，教材尚未建立。</div><div class="box"><div class="filters"><select data-cf="col"><option value="">選擇學院</option>${CATALOG.map(c=>`<option ${F.col===c.name?"selected":""}>${c.name}</option>`).join("")}</select><select data-cf="dept" id="cdept"></select><select data-cf="g" id="cgsel"><option value="">全部年級</option>${[1,2,3,4].map(g=>`<option value="${g}">${GR[g]}</option>`).join("")}</select><label class="fi"><span>🔍</span><input data-cf="q" placeholder="搜尋系所或課程名稱" value="${esc(F.q)}"></label></div><small id="cnote"></small></div><div class="grid" id="cgrid">${cgrid()}</div>`},
+orders:()=>`<h1>交易紀錄</h1><div class="ls">${S.O.length?S.O.map(o=>{const b=bk(o.bid);return`<div class="box"><div class="row"><h3 class="grow">${esc(b.t)}</h3><span class="tag ${o.st===3?"ok":o.st===4?"no":"w"}">${ST[o.st]}</span></div>
+ <div class="row" style="gap:6px"><span>賣家：</span>${sellerBtn(o.seller)}<span>｜NT$${o.price}｜${o.place} ${o.time}</span></div>
+ <div class="row">${o.st<3?`<button class="btn sm" data-a="complete" data-id="${o.id}">完成交易</button><button class="btn sm ghost" data-a="cancel" data-id="${o.id}">取消預約</button>`:""}
+ ${o.st===3?(o.rated?`<span class="tag ok">已評價 ${"★".repeat(o.rated)}</span>${o.review?`<small style="color:var(--mut)">「${esc(o.review)}」</small>`:""}`:`<button class="btn sm" data-a="openRate" data-id="${o.id}">前往評價</button>`):""}</div></div>`}).join(""):`<p>還沒有預約。到圖鑑挑一本書吧。</p>`}</div>`,
+me:()=>{const mine=S.L.filter(l=>l.mine),done=S.O.filter(o=>o.st===3).length,cx=S.O.filter(o=>o.st===4).length;
+ return`<div class="row"><div class="av">🦉</div><div><h1 style="margin:0">書蟲小原</h1><span class="tag">示範帳號・資管二・信用評價 4.8★</span></div></div>
+ <div class="stat" style="margin-top:14px;grid-template-columns:repeat(3,1fr)"><div class="box"><b>${S.fav.size}</b>收藏書籍</div><div class="box"><b>${S.own.size}</b>已擁有</div><div class="box"><b>${mine.length}</b>已上架</div><div class="box"><b>${done+12}</b>完成交易</div><div class="box"><b>${cx}</b>取消紀錄</div><div class="box"><b>${S.O.filter(o=>o.st<3).length}</b>未完成交易</div></div>
+ <h2>我的收藏圖鑑</h2><div class="box">${prog()}</div><div class="grid">${BOOKS.filter(b=>S.fav.has(b.id)).map(card).join("")||"<p>還沒有收藏。</p>"}</div>
+ <h2>我的上架</h2>${mine.length?mine.map(l=>`<div class="box">${esc(bk(l.bid).t)}｜${l.type}｜NT$${l.price}｜${l.cond}</div>`).join(""):`<div class="empty"><div class="ei">📷</div><b>還沒有上架的書</b><p>拍下封面或輸入 ISBN，把用完的課本傳給下一屆學弟妹。</p><a class="btn" href="#sell">去拍照上架</a></div>`}
+ <h2>書籍許願清單</h2><div class="row"><input id="wi" class="grow" placeholder="想找的書名或課程"><button class="btn" data-a="wish">新增</button></div>
+ ${S.wish.map(w=>`<div class="box" style="margin-top:8px">🔔 ${esc(w)} <small>（通知功能尚未啟用）</small></div>`).join("")}`},
+green:()=>{const d=[["出售",1240,"#2a9d8f"],["交換",310,"#f2b84b"],["捐贈",186,"#e76f51"]],T=d.reduce((a,b)=>a+b[1],0);let off=0;
+ const arcs=d.map(x=>{const L=x[1]/T*100,s=`<circle r="15.9" cx="21" cy="21" fill="none" stroke="${x[2]}" stroke-width="7" stroke-dasharray="${L} ${100-L}" stroke-dashoffset="${-off}" transform="rotate(-90 21 21)"/>`;off+=L;return s}).join("");
+ const m=[["1 月",120],["2 月",95],["3 月",210],["4 月",180],["5 月",150],["6 月",330],["7 月",260],["8 月",391]];
+ return`<h1>永續循環儀表板</h1><div class="demo">以下皆為示範數據，並非真實統計。</div>
+ <div class="stat"><div class="box"><b>${T}</b>累積交易書籍</div><div class="box"><b>1,102</b>成功媒合</div><div class="box"><b>186</b>捐贈書籍</div><div class="box"><b>2.4 次</b>平均重複利用</div><div class="box"><b>約 58 萬頁</b>預估節省紙張</div><div class="box"><b>約 1.9 噸</b>預估減碳</div></div>
+ <div class="two" style="margin-top:16px"><div class="box"><h3>流通方式占比</h3><svg viewBox="0 0 42 42" width="190" height="190" role="img" aria-label="出售、交換、捐贈占比">${arcs}</svg>${d.map(x=>`<div><span style="color:${x[2]}">●</span> ${x[0]} ${Math.round(x[1]/T*100)}%</div>`).join("")}</div>
+ <div class="box"><h3>每月循環書籍數</h3>${m.map(x=>`<div class="hbar"><span>${x[0]}</span><i style="width:${x[1]/391*100}%"></i><span>${x[1]}</span></div>`).join("")}</div></div>`}
+};
+/* ===== Lovable 設計移植：首頁、書籍圖鑑、書卡（後定義覆蓋舊版，資料與邏輯泿用原專案） ===== */
+function fbooks(){const F=S.f,q=(F.q||"").toLowerCase(),cq=(F.cq||"").toLowerCase(),hf=F.col||F.dept||F.g||F.grp;
+ return BOOKS.filter(b=>{const rc=relC(b);return(!hf||rc.some(c=>(!F.col||c.depts.some(d=>colOfDept(d)===F.col))&&(!F.dept||c.depts.includes(F.dept))&&(!F.g||c.g.includes(+F.g))&&(!F.grp||!c.grps||c.grps.includes(F.grp))))&&(!cq||rc.some(c=>c.name.toLowerCase().includes(cq)))&&(!q||[b.t,b.a,b.isbn].some(x=>x.toLowerCase().includes(q)))&&(F.v!=="buy"||stock(b.id).length)&&(F.v!=="fav"||S.fav.has(b.id))&&(F.v!=="own"||S.own.has(b.id))})}
+function cmp(){const r=fbooks(),n=r.filter(b=>S.fav.has(b.id)||S.own.has(b.id)).length,p=r.length?Math.round(n/r.length*100):0;return`<small>收藏完成度</small><div class="row"><b class="dsp">${n} / ${r.length}</b><span class="grow"></span><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div>`}
+function cover(b){const h=b.hue||215;return`<div class="cvg" style="background:linear-gradient(160deg,hsl(${h} 45% 52%),hsl(${h+30} 42% 30%))"><i class="sp" style="background:hsl(${h} 40% 20%/.5)"></i><i class="c1" style="background:hsl(${h+60} 60% 85%/.35)"></i><i class="c2" style="background:hsl(${h+120} 60% 92%/.3)"></i><div class="tx"><span>${esc(sn(b.dept||""))}</span><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div></div></div>`}
+function card(b){const l=stock(b.id),min=l.length?Math.min(...l.map(x=>x.price)):null,f=S.fav.has(b.id),o=S.own.has(b.id);
+ return`<div class="card ${f||o?"own":"dim"}" data-a="peek" data-id="${b.id}"><div style="position:relative">${cover(b)}<button class="hrt ${f?"on":""}" data-a="fav" data-id="${b.id}" aria-label="收藏">${f?"♥":"♡"}</button>${l.length?`<span class="bd ok" style="left:8px;bottom:8px">🛍 可購買</span>`:`<span class="bd" style="left:8px;bottom:8px">暫無庫存</span>`}${o?`<span class="bd bl" style="right:8px;bottom:8px">✓ 已擁有</span>`:""}</div>
+ <div class="ci"><strong>${esc(b.t)}</strong><span style="color:var(--mut)">${esc(b.a)}</span><br><small>${esc(sn(b.dept))}・${GR[b.g]}・${esc(b.course)}</small><div class="row" style="justify-content:space-between;margin-top:4px"><b class="dsp" style="color:var(--blue)">${min===null?"—":min===0?"免費":"NT$"+min}</b><small>${l.length} 位賣家</small></div></div></div>`}
+function grid(){const r=fbooks();return(r.length?r.map(card).join(""):`<p style="grid-column:1/-1">找不到符合的書。可以到「個人中心」新增許願清單，有人上架時通知你。</p>`)+`<div class="card add" data-a="goSell">＋ 上架一本書<br>補完圖鑑</div>`}
+P.home=()=>{const hot=[...BOOKS].sort((a,b)=>stock(b.id).length-stock(a.id).length).slice(0,5),cn=d=>BOOKS.filter(b=>relC(b).some(c=>c.depts.includes(d))).length,chip=(c,d,t)=>{const gs=DEPT_GROUPS[d];return`<button class="chip" data-a="gd" data-c="${c}" data-d="${d}"${gs?` title="${esc(gs.join("、"))}"`:""}>${esc(t)}<i>${cn(d)}</i></button>`},dual=CATALOG.flatMap(c=>c.units.filter(n=>unitKind(n)==="dual").map(n=>[c.name,n]));
+ return`<div class="hero2"><i class="dots"></i><div><span class="pill">✨ 中原大學 CYCU 校園教材循環計畫</span><h1 class="dsp">${HERO_SLOGAN}</h1><p style="opacity:.92;max-width:44ch">依系所與年級找到每門課的用書，向學長姊買二手、拍照上架、捐給下一屆。</p>
+ <form class="hs" onsubmit="event.preventDefault();S.f={col:'',dept:'',g:'',grp:'',q:this.q.value,cq:'',v:''};location.hash='catalog'"><label class="sb"><span>🔍</span><input name="q" placeholder="書名、作者或 ISBN"></label><button>搜尋</button></form></div><div class="fan">${hot.slice(0,3).map(b=>`<div class="fc" data-a="peek" data-id="${b.id}">${cover(b)}</div>`).join("")}</div></div>
+ <div class="demo">示範原型：書籍、賣家與數據皆為模擬資料，尚未連接真實服務。</div>
+ <div class="qa">${[["catalog","▦","書籍圖鑑","依系所、年級、課程找書"],["sell","📷","智慧拍照上架","拍封面或輸入 ISBN（模擬流程）"],["green","♻","永續循環","看看大家一起省下多少紙（示範數據）"]].map(q=>`<div class="box sc"><a href="#${q[0]}"><span class="ic">${q[1]}</span><div><b>${q[2]}</b><br><small>${q[3]}</small></div><span class="ar">→</span></a></div>`).join("")}</div>
+ <h2 class="dsp">學院與系所</h2><div class="colg">${CATALOG.map(c=>{const u=c.units.filter(n=>unitKind(n)!=="dual");return`<div class="box sc"><h3>${c.name}</h3>${u.length?u.map(n=>chip(c.name,n,sn(n))).join(""):"<small>名單待核對</small>"}</div>`}).join("")}${dual.length?`<div class="box sc"><h3>國際雙學士學位學程</h3>${dual.map(d=>chip(d[0],d[1],d[1].replace("學位學程",""))).join("")}</div>`:""}</div>
+ <h2 class="dsp">熱門可購買書籍</h2><div class="g5">${hot.map(card).join("")}</div>`};
+P.catalog=()=>{const F=S.f;return`<div class="row" style="align-items:flex-end"><h1 class="grow dsp">系所書籍圖鑑</h1><div class="box sc" id="cmp" style="min-width:230px">${cmp()}</div></div><div class="demo">課程與書籍關聯為模擬／示範資料，並非中原大學實際開課或指定教材。</div><div class="box sc"><div class="filters">
+ <select data-f="col"><option value="">① 選擇學院</option>${CATALOG.map(c=>`<option ${F.col===c.name?"selected":""}>${c.name}</option>`).join("")}</select><select data-f="dept" id="dept"></select>
+ <select data-f="g" id="gsel"><option value="">③ 全部年級</option>${[1,2,3,4].map(g=>`<option value="${g}">${GR[g]}</option>`).join("")}</select>
+ <input data-f="cq" placeholder="🔍 課程名稱（如：微積分）" value="${esc(F.cq||"")}"><input data-f="q" placeholder="書名／作者／ISBN" value="${esc(F.q||"")}"></div>
+ <div class="row" style="margin-top:10px">${[["","全部"],["buy","可購買"],["fav","已收藏"],["own","已擁有"]].map(v=>`<button class="pillb ${(F.v||"")===v[0]?"on":""}" data-a="view" data-v="${v[0]}">${v[1]}</button>`).join("")}<button class="pillb" data-a="clr">✕ 清除篩選</button></div><small id="fnote"></small></div><div class="g5" id="grid" style="margin-top:14px">${grid()}</div>`};
+/* ===== 截圖對照調整：年級腖囊按鈕、圖鑑篩選列（後定義覆蓋） ===== */
+function gpills(){const g=S.f.g||"";return`<button class="pillb gp ${g===""?"on":""}" data-a="gp" data-g="">全部年級</button>`+[1,2,3,4].map(n=>`<button class="pillb gp ${g==n?"on":""}" data-a="gp" data-g="${n}">${GR[n]||"大五"}</button>`).join("")}
+function syncF(){const F=S.f,d=$("#dept");if(!d)return;const c=CATALOG.find(x=>x.name===F.col),gs=F.dept?grps(F.dept):[];d.innerHTML=deptOpts(F.col,F.dept);d.disabled=!F.col;$("#gp").innerHTML=gpills();
+ const fgp=$("#fgp");if(fgp){fgp.innerHTML=gs.length>1?`<small style="color:var(--mut)">組別</small>`+[["","全部組別"],...gs.map(x=>[x,x])].map(v=>`<button class="pillb gp ${(F.grp||"")===v[0]?"on":""}" data-a="fgp" data-v="${v[0]}">${v[1]}</button>`).join(""):"";fgp.style.display=gs.length>1?"flex":"none"}
+ $("#fnote").textContent=c&&!c.units.length?"此學院的學士班名單尚待核對官方資料，暫無可選系所。":""}
+function grid(){const r=fbooks();return`<p style="grid-column:1/-1;margin:0;color:var(--mut)">共 ${r.length} 本書籍</p>`+(r.length?r.map(card).join(""):`<p style="grid-column:1/-1">找不到符合的書。可以到「個人中心」新增許願清單，有人上架時通知你。</p>`)+`<div class="card add" data-a="goSell">＋ 上架一本書<br>補完圖鑑</div>`}
+P.catalog=()=>{const F=S.f;return`<div class="row" style="align-items:flex-end;margin-top:12px"><h1 class="grow dsp" style="font-size:40px">系所書籍圖鑑</h1><div class="box sc" id="cmp" style="min-width:260px;padding:14px 20px">${cmp()}</div></div><div class="demo">課程與書籍關聯為模擬／示範資料，並非中原大學實際開課或指定教材。</div>
+ <div class="box sc" style="padding:20px"><div class="filters"><select data-f="col"><option value="">全部學院</option>${CATALOG.map(c=>`<option ${F.col===c.name?"selected":""}>${c.name}</option>`).join("")}</select><select data-f="dept" id="dept"></select>
+ <label class="fi"><span>🔍</span><input data-f="cq" placeholder="課程名稱，例如：統計" value="${esc(F.cq||"")}"></label><label class="fi"><span>🔍</span><input data-f="q" placeholder="書名／作者／ISBN" value="${esc(F.q||"")}"></label></div>
+ <div id="fgp" class="row" style="margin-top:12px;display:none"></div>
+ <div class="row" style="margin-top:14px"><span id="gp" class="row"></span><i class="sep"></i>${[["","全部"],["buy","可購買"],["fav","已收藏"],["own","已擁有"]].map(v=>`<button class="pillb vp ${(F.v||"")===v[0]?"on":""}" data-a="view" data-v="${v[0]}">${v[1]}</button>`).join("")}<button class="pillb vp" data-a="clr">✕ 清除</button></div><small id="fnote"></small></div><div class="g5" id="grid" style="margin-top:16px">${grid()}</div>`};
+/* ===== 書籍詳細彈窗（依截圖重做）。賣家的筆記／畫線／附贈標籤由現有 notes 文字推導，為示範資料 ===== */
+const CDC={"全新":["#dff3e6","#2d7a4c"],"近全新":["#d9f2e6","#1f7a55"],"良好":["#dbeafe","#1e56a8"],"普通":["#fde8d8","#9a5a24"]};
+function chips(x){let n=x.notes||"";const m=n.match(/附[^，,。]*/),ex=m?m[0]:"";n=n.replace(ex,"");const nt=/筆記/.test(n)&&!/無筆記/.test(n),hl=/畫線|螢光/.test(n)&&!/無畫線/.test(n),k=CDC[x.cond]||CDC["普通"];
+ return`<span class="ch" style="background:${k[0]};color:${k[1]};border:0;font-weight:700">${x.cond}</span><span class="ch">${nt?"有筆記":"無筆記"}</span><span class="ch">${hl?"有畫線":"無畫線"}</span>${ex?`<span class="ch ex">🎁 ${esc(ex)}</span>`:""}${x.type!=="出售"?`<span class="ch ex">${x.type}</span>`:""}`}
+function srow(x){const m=(x.seller||"").match(/^(.*?)\s*\((.*)\)$/),nm=m?m[1]:x.seller,dp=m?m[2]:"";
+ return`<div class="sr"><div class="grow"><div class="row" style="gap:8px"><b class="dsp" style="font-size:20px;color:var(--blue)">${x.type==="捐贈"||x.price===0?"免費":"NT$"+x.price}</b><button type="button" class="slink" data-a="seller" data-seller="${esc(x.seller)}" title="點擊查看賣家歷史交易"><span class="sav">${avSvg(17)}</span><b>${esc(nm)}</b>${dp?`<small style="color:var(--mut)">(${esc(dp)})</small>`:""}</button><small>⭐ ${x.rat}（${x.n} 筆）</small></div><div class="row" style="margin-top:8px;gap:6px">${chips(x)}</div></div>${x.mine?`<small>你的上架</small>`:`<button class="btn" data-a="resv" data-id="${x.id}">預約面交</button>`}</div>`}
+function openRateModal(oid){
+ const o=S.O.find(x=>x.id==oid);if(!o)return;
+ const stars=(n)=>[1,2,3,4,5].map(i=>`<button type="button" class="rstar ${i<=n?"on":""}" data-a="pickStar" data-n="${i}" aria-label="${i} 星">★</button>`).join("");
+ openModal(`<div class="md-hd"><h2 class="dsp" style="margin:0;font-size:22px">訂單已完成</h2><span class="badge-done">交易完成</span></div>
+  <div class="md-sec"><h3 style="margin:0 0 6px;font-size:17px">請為這次交易留下評價</h3>
+   <div class="rstars" id="rstars" data-val="5">${stars(5)}</div>
+   <div style="text-align:center;color:var(--mut);font-size:13px">點選星星給予評分（1～5 星）</div>
+  </div>
+  <div class="md-sec"><h3 style="margin:0 0 10px;font-size:17px">商品與交易心得</h3>
+   <textarea id="rev_txt" class="rtxt" placeholder="分享這次購買的感受，例如書況、賣家態度、交易速度等......">${esc(o.review||"")}</textarea>
+   <div style="color:var(--mut);font-size:13px;margin-top:6px">可輸入文字評價</div>
+   <button type="button" class="rbtn" data-a="submitRate" data-id="${o.id}">送出評價</button>
+   <p class="md-note">以上為功能示意</p>
+  </div>`);
+}
+function openSellerModal(sellerName){
+ const ls=S.L.filter(l=>l.seller===sellerName);
+ const p=SELLERS[sellerName]||{joined:"2026 年 9 月",completed:Math.max(ls.length,1),n:ls[0]?.n||1,rat:ls[0]?.rat||5.0,reviews:[{buyer:"匿名買家 A",rat:5,text:"書況保存得很好，交易過程很順利！"}]};
+ const bookIc=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+ const stars=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
+ openModal(`<div class="md-hd" style="justify-content:flex-start;gap:14px"><div class="sav lg-av">${avSvg(30)}</div><div><h2 class="dsp" style="margin:0;font-size:21px">${esc(sellerName)}</h2><div style="font-size:14px;margin-top:2px"><span style="color:#f5b82e">★</span> <b>${Number(p.rat).toFixed(1)}</b> <span style="color:var(--mut)">(${p.n} 則評價)</span></div><div style="color:var(--mut);font-size:13px;margin-top:2px">加入時間：${esc(p.joined)}</div></div></div>
+  <div class="sh-stats"><div><b>${p.completed}</b><small>完成交易</small></div><div><b>${p.n}</b><small>收到評價</small></div><div><b>${Number(p.rat).toFixed(1)}</b><small>平均評分</small></div></div>
+  <div class="md-sec"><h3 style="margin:0 0 6px;font-size:17px">近期評價</h3>
+   ${p.reviews.map(rv=>`<div class="sh-rev"><div class="row" style="justify-content:space-between"><b>${esc(rv.buyer)}</b><span style="color:#f5b82e;letter-spacing:1px">${stars(rv.rat)}</span></div><p style="margin:6px 0 0;color:var(--mut)">${esc(rv.text)}</p></div>`).join("")}
+  </div>
+  <div class="md-sec"><h3 style="margin:0 0 4px;font-size:17px">賣家上架商品</h3>
+   ${ls.length?`<div class="sh-items">${ls.map(item=>{const b=bk(item.bid);return`<div class="sh-item" data-a="peek" data-id="${item.bid}">${bookIc}<b>${esc(b?b.t:"未知書籍")}</b><small>${item.type==="捐贈"||item.price===0?"免費":"NT$"+item.price}</small></div>`}).join("")}</div>`:`<p style="color:var(--mut);margin:8px 0 0">目前暫無其他上架商品。</p>`}
+   <p class="md-note">以上為介面示意，數字及評價皆為範例。</p>
+  </div>`);
+}
+function peek(id){const b=bk(id),l=stock(id).slice().sort((a,c)=>a.price-c.price),rc=relC(b),c0=rc[0],f=S.fav.has(id),o=S.own.has(id),pd=l.filter(x=>x.type==="出售").map(x=>x.price),min=pd.length?Math.min(...pd):null,sv=min!==null&&b.np>min?b.np-min:0;
+ openModal(`<div class="dtop"><div class="dcv">${cover(b)}</div><div><small style="color:var(--blue);font-weight:700">${esc(c0?c0.depts.map(sn).join("、"):"")}・${GR[b.g]}</small><h2 class="dsp" style="font-size:28px;margin:4px 0">${esc(b.t)}</h2><p style="color:var(--mut);margin:0 0 10px">${esc(b.a)}・${esc(b.pub)}・${b.ed}（${b.yr}）</p>
+ <dl class="dl"><dt>ISBN</dt><dd>${b.isbn}</dd><dt>使用課程</dt><dd>${rc.map(c=>esc(c.name)).join("、")}</dd><dt>授課老師</dt><dd>${esc(c0?c0.teacher:"—")}</dd><dt>校內賣家</dt><dd>${l.length} 位</dd></dl>
+ <div class="row" style="margin-top:14px"><button class="btn bo" data-a="fav" data-id="${id}">${f?"♥":"♡"} 收藏書籍</button><button class="btn" data-a="own" data-id="${id}" style="background:#efe8dd;color:#232d3d">${o?"✓ 已擁有":"標記已擁有"}</button><button class="btn" data-a="go" data-id="${id}">查看賣家與完整資訊</button></div></div></div>
+ <div class="dbot"><h3>校內賣家</h3><div class="ls">${l.length?l.map(srow).join(""):`<p>目前暫無庫存。</p>`}</div>
+ <h3 style="margin-top:18px">新書價格比較</h3><div class="sr" style="display:block">新書參考價 <b>NT$${b.np}</b>${min!==null?`｜校內二手最低 <b>NT$${min}</b>${sv?`，買二手約可省 NT$${sv}（${Math.round(sv/b.np*100)}%）`:""}`:""}<br><small>價格為示範資料｜外部書店：<a href="https://www.books.com.tw/" target="_blank" rel="noopener">博客來</a>、<a href="https://www.sanmin.com.tw/" target="_blank" rel="noopener">三民書局</a></small></div>
+ <h3 style="margin-top:18px">中原大學圖書館館藏</h3><div class="sr" style="display:block">${esc(b.lib||"尚無資料")}<br><small>示範資料，尚未串接圖書館系統</small></div></div>`,"wide")}
+/* ===== 課程瀏覽分組：依系所分區；同系所有多個組別時再分組 ===== */
+const grps=d=>[...new Set([...(DEPT_GROUPS[d]||[]),...CURR.filter(c=>c.department===d).map(c=>c.grp)])];
+function cgrid(){const F=S.cf,q=F.q.trim().toLowerCase(),r=CURR.filter(c=>(!F.col||c.college===F.col)&&(!F.dept||c.department===F.dept)&&(!F.g||c.grade==F.g)&&(!F.grp||c.grp===F.grp)&&(!q||(c.courseName+c.department+c.college+c.grp).toLowerCase().includes(q)));
+ const cd=c=>`<div class="card" data-a="gc" data-id="${c.id}"><div class="ci"><strong>${esc(c.courseName)}</strong>${esc(sn(c.department))}｜${GR[c.grade]}<br><span class="tag ${c.category==="待確認"?"w":""}">${c.category}</span> <span class="tag no">${c.books.length} 本教材</span>${c.status==="待確認"?' <span class="tag w">待確認</span>':""}<br><small>${esc(c.source)}</small></div></div>`;
+ if(!r.length){
+  if(F.dept&&!q){
+   const gs=grps(F.dept);
+   if(F.grp)return`<h2 class="dsp" style="margin:18px 0 8px">${esc(F.grp)} <small style="color:var(--mut);font-weight:400">0 門</small></h2><p style="color:var(--mut)">此組別尚未匯入課程資料。</p>`;
+   if(gs.length>1)return gs.map(g=>`<h2 class="dsp" style="margin:18px 0 8px">${esc(g)} <small style="color:var(--mut);font-weight:400">0 門</small></h2><p style="color:var(--mut)">此組別尚未匯入課程資料。</p>`).join("");
+   return`<p>此系所尚未匯入課程資料。</p>`;
+  }
+  return`<p>沒有符合的課程。</p>`;
+ }
+ const sec=(t,a)=>`<h2 class="dsp" style="margin:18px 0 8px">${esc(t)} <small style="color:var(--mut);font-weight:400">${a.length} 門</small></h2><div class="grid">${a.map(cd).join("")}</div>`,
+  by=(k)=>[...new Set(r.map(c=>c[k]))].map(x=>sec(x,r.filter(c=>c[k]===x))).join("");
+ if(!F.dept)return by("department");
+ if(!F.grp&&grps(F.dept).length>1)return by("grp");
+ return`<div class="grid" style="margin-top:14px">${r.map(cd).join("")}</div>`}
+function syncC(){const F=S.cf,d=$("#cdept");if(!d)return;const c=CATALOG.find(x=>x.name===F.col),gs=F.dept?grps(F.dept):[];d.innerHTML=deptOpts(F.col,F.dept);d.disabled=!F.col;$("#cgsel").disabled=!F.dept;$("#cgsel").value=F.g;
+ $("#cgp").innerHTML=gs.length>1?`<small style="color:var(--mut)">組別</small>`+[["","全部組別"],...gs.map(x=>[x,x])].map(v=>`<button class="pillb gp ${(F.grp||"")===v[0]?"on":""}" data-a="cgp" data-v="${v[0]}">${v[1]}</button>`).join(""):"";
+ $("#cnote").textContent=c&&!c.units.length?"此學院的學士班名單尚待核對官方資料，暫無系所。":""}
+P.courses=()=>{const F=S.cf;return`<h1 class="dsp" style="margin-top:12px">課程瀏覽</h1><div class="demo">課程名稱依提供的清單匯入；未提供必修／選修者標示為待確認，教材尚未建立。</div><div class="box sc" style="padding:20px"><div class="filters"><select data-cf="col"><option value="">選擇學院</option>${CATALOG.map(c=>`<option ${F.col===c.name?"selected":""}>${c.name}</option>`).join("")}</select><select data-cf="dept" id="cdept"></select><select data-cf="g" id="cgsel"><option value="">全部年級</option>${[1,2,3,4].map(g=>`<option value="${g}">${GR[g]}</option>`).join("")}</select><label class="fi"><span>🔍</span><input data-cf="q" placeholder="搜尋系所或課程名稱" value="${esc(F.q)}"></label></div><div id="cgp" class="row" style="margin-top:12px"></div><small id="cnote"></small></div><div id="cgrid">${cgrid()}</div>`};
+function deptOpts(col,sel,all=true){const c=CATALOG.find(x=>x.name===col),u=c?c.units:[],o=n=>`<option ${sel===n?"selected":""}>${n}</option>`,du=u.filter(n=>unitKind(n)==="dual");
+ return(all?`<option value="">全部系所</option>`:"")+u.filter(n=>unitKind(n)!=="dual").map(o).join("")+(du.length?`<optgroup label="雙學士學位學程">${du.map(o).join("")}</optgroup>`:"")}
+function syncF_old(){const F=S.f,d=$("#dept");if(!d)return;const c=CATALOG.find(x=>x.name===F.col);d.innerHTML=deptOpts(F.col,F.dept);d.disabled=!F.col;$("#gsel").disabled=!F.dept;$("#gsel").value=F.g;$("#fnote").textContent=c&&!c.units.length?"此學院的學士班名單尚待核對學校官方資料，暫無可選系所。":F.col&&!F.dept?"請接著選擇系所，再選年級。":""}
+function grpOpts(dept,sel=""){const gs=grps(dept);return gs.length>1?`<label>組別</label><select id="s_grp"><option value="">不限／全系共用</option>${gs.map(g=>`<option ${sel===g?"selected":""}>${g}</option>`).join("")}</select>`:""}
+function sellForm(d){if(S.pre)d={...d,dept:S.pre.department,g:S.pre.grade,grp:S.pre.grp,course:S.pre.courseName};const dc=colOfDept(d.dept)||CATALOG[0].name;return`<div class="box" style="margin-top:14px"><h3>確認辨識結果並填寫上架資訊</h3>
+ ${d.aiUsed?`<div class="demo" style="background:#dff3e6;color:#1f7a55;border-color:#a3d9b8">✨ AI 影像辨識完成！推薦書況：<b>${esc(d.cond)}</b>${d.aiReason?`（${esc(d.aiReason)}）`:""}</div>`:`<div class="demo">請核對並修改以下自動帶入的書目資料。</div>`}
+ <div class="two"><div class="cv card" style="background:linear-gradient(150deg,${d.c||"#5F7C8E"},#3f4a52);cursor:default;position:relative;overflow:hidden">${d.cover?`<img src="${esc(d.cover)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;border-radius:inherit">`:""}  <span>${esc(d.isbn)}</span><b>${esc(d.t)}</b><span>${esc(d.a)}</span></div><div>
+ <label>書名</label><input id="f_t" value="${esc(d.t)}"><label>作者</label><input id="f_a" value="${esc(d.a)}"><label>出版社</label><input id="f_p" value="${esc(d.pub)}"><label>ISBN</label><input id="f_i" value="${esc(d.isbn)}"></div></div>
+ <label>學院</label><select id="s_col">${CATALOG.map(c=>`<option ${c.name===dc?"selected":""}>${c.name}</option>`).join("")}</select>
+ <label>系所（含學士班／學位學程）</label><select id="s_dept">${deptOpts(dc,d.dept,false)}</select>
+ <div id="s_grpw">${grpOpts(d.dept||CATALOG[0].units[0],d.grp||"")}</div>
+ <label>適用年級</label><select id="s_g">${[1,2,3,4].map(g=>`<option value="${g}" ${d.g==g?"selected":""}>${GR[g]}</option>`).join("")}</select>
+ <label>課程名稱（可從課程清單選擇）</label><input id="s_course" list="cl" value="${esc(d.course||"")}"><datalist id="cl">${CURR.filter(c=>c.department===d.dept&&c.grade==d.g).map(c=>`<option value="${esc(c.courseName)}">`).join("")}</datalist>
+ <label>書況${d.aiUsed?"（AI 已自動推薦）":""}</label><select id="f_c">${CONDS.map(c=>`<option ${(d.cond||"良好")===c?"selected":""}>${c}</option>`).join("")}</select>
+ <label>筆記／畫線／附贈資料</label><input id="f_n" placeholder="例如：少量畫線，附習題解答" value="${esc(d.condNotes||"")}">
+ <label>方式</label><select id="f_ty"><option>出售</option><option>交換</option><option>捐贈</option></select>
+ <label>售價（新書參考 NT$${d.np||"—"}）</label><input id="f_pr" type="number" min="0" value="${Math.round((d.np||600)*.4)}">
+ <label>面交地點</label><div class="chips">${PLACES.map(p=>`<label><input type="checkbox" name="pl" value="${p}" ${p==="全人村"?"checked":""}>${p}</label>`).join("")}</div>
+ <label>可面交日期</label><input id="f_d" value="週一至週五"><label>可面交時段</label><input id="f_tm" value="12:00–13:00"><label>補充說明</label><textarea id="f_x" rows="2"></textarea>
+ <div class="row" style="margin-top:12px"><button class="btn" data-a="publish">確認上架</button></div></div>`}
+function detail(id){const b=bk(id);if(!b)return"<p>找不到這本書。</p>";const l=stock(id);
+ return`<a class="back" href="#catalog"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>回圖鑑</a><div class="two" style="margin-top:10px"><div class="card" style="cursor:default"><div class="cv" style="background:linear-gradient(150deg,${b.c},#3f4a52)"><span>${esc(sn(b.dept))}｜${GR[b.g]}</span><b>${esc(b.t)}</b><span>${esc(b.a)}</span></div></div>
+ <div><h1>${esc(b.t)}</h1><p>${esc(b.a)}｜${esc(b.pub)}｜${b.ed}｜${b.yr}<br>ISBN ${b.isbn}<br>課程：${relC(b).map(c=>`${esc(c.name)}（${c.depts.map(esc).join("、")}｜${c.g.map(x=>GR[x]).join("/")}）`).join("<br>")}<br><small>課程與書籍關聯為示範資料，非實際開課教材</small></p>
+ <div class="box"><b>新書參考價 NT$${b.np}</b>（示範價格）<br><a href="https://www.google.com/search?q=${b.isbn}" target="_blank" rel="noopener">在外部書店搜尋 ISBN</a><hr style="border:0;border-top:1px solid var(--line)"><b>圖書館：</b>${b.lib}<br><small>示範資料，尚未串接中原大學圖書館館藏系統</small></div>
+ <div class="row" style="margin-top:10px"><button class="btn ${S.fav.has(id)?"ghost":""}" data-a="fav" data-id="${id}">${S.fav.has(id)?"♥ 已收藏":"♡ 收藏書籍"}</button></div></div></div>
+ <h2>校內賣家（${l.length}）</h2><div class="ls">${l.length?l.sort((a,c)=>a.price-c.price).map(x=>`<div class="box"><div class="row"><span class="price">${x.price?"NT$"+x.price:"免費"}</span><span class="tag">${x.type}</span><span class="tag w">${x.cond}</span><span class="grow"></span>⭐ ${x.rat}（${x.n}）</div>
+ <div class="row" style="gap:6px">${sellerBtn(x.seller)}<span>｜${esc(x.notes)}</span></div><div>面交：${x.places.join("、")}｜${x.days} ${x.times.join(", ")}</div>${x.mine?`<small>這是你的上架</small>`:`<div><button class="btn sm" data-a="resv" data-id="${x.id}">預約面交</button></div>`}</div>`).join(""):`<p>目前暫無庫存。<button class="btn sm" data-a="wishb" data-id="${id}">加入許願清單</button></p>`}</div>`}
+
+/* ===== 路由與渲染 ===== */
+const NAV=[["home","首頁"],["catalog","書籍圖鑑"],["courses","課程瀏覽"],["sell","我要上架"],["orders","交易紀錄"],["me","個人中心"],["green","永續"]];
+function render(){const h=(location.hash||"#home").slice(1);let html;
+ if(h.startsWith("course-"))html=cdetail(h.slice(7));else if(h.startsWith("book-"))html=detail(h.slice(5));else html=(P[h]||P.home)();
+ $("#app").innerHTML=html;const k=h.startsWith("book-")?"catalog":h.startsWith("course-")?"courses":h;
+ $("#nav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===k?"on":""}${n[0]==="green"?" gr":""}">${n[1]}</a>`).join("");scrollTo(0,0);bindFile();syncF();syncC()}
+addEventListener("hashchange",render);
+function bindFile(){
+ const fc=$("#fileCover");if(fc)fc.onchange=()=>{if(fc.files[0]){S.sell.coverFile=fc.files[0];S.sell.img=URL.createObjectURL(fc.files[0]);render()}};
+ const fd=$("#fileCond");if(fd)fd.onchange=()=>{if(fd.files[0]){S.sell.condFile=fd.files[0];S.sell.condImg=URL.createObjectURL(fd.files[0]);render()}};
+ /* 相機即時條碼掃描 */
+ const v=$("#camv");if(v&&!v._zxing){v._zxing=true;startCam(v)}}
+let _camStream=null,_camReader=null;
+const isbnFallback=isbn=>({t:"（查無書目，請手動填寫）",a:"—",pub:"—",isbn,ed:"—",yr:2020,dept:"",g:1,course:"",np:0,c:"#4a6f8a",lib:"—",cover:null,cond:"良好",condNotes:""});
+async function startCam(video){
+ try{
+  if(typeof ZXing==="undefined")return toast("⚠ ZXing 未載入，請重新整理");
+  _camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  video.srcObject=_camStream;
+  const hints=new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8]]]);
+  _camReader=new ZXing.BrowserMultiFormatReader(hints);
+  _camReader.decodeFromVideoElement(video,(result,err)=>{
+   if(result){
+    const isbn=result.getText();
+    stopCam();
+    S.sell={mode:"isbn",step:0,steps:[],data:null,img:null,coverFile:null,condFile:null,condImg:null,showKey:false};
+    render();
+    runAI(()=>API.lookupIsbn(isbn).then(r=>r||isbnFallback(isbn)),["掃描條碼 ISBN","查詢 Google Books 書目","確認書籍資訊","自動帶入表單"]);
+   }
+  });
+ }catch(e){toast("⚠ 無法開啟相機："+e.message)}}
+function stopCam(){if(_camReader){try{_camReader.reset()}catch(e){} _camReader=null}if(_camStream){_camStream.getTracks().forEach(t=>t.stop());_camStream=null}}
+async function runAI(fn,L=["讀取並壓縮照片","條碼掃描 + AI 影像辨識","查詢 Google Books 補充書目","帶入書名、作者、出版社與推薦書況"]){const z=S.sell;z.data=null;
+ const paint=(n,err)=>{z.steps=L.map((s,i)=>[s,i<n?"done":i===n?"run":i===n&&err?"err":""]);const p=$("#pipe");if(p)p.innerHTML=z.steps.map(s=>`<div class="step ${s[1]}">${s[1]==="done"?"✓":s[1]==="run"?"◌":s[1]==="err"?"✕":"○"} ${s[0]}</div>`).join("")};
+ try{paint(1);const res=fn();await wait(250);paint(2);const d=await res;paint(3);await wait(250);paint(4);z.data=d;render()}catch(err){toast("⚠ "+err.message);z.steps=[];render()}}
+function openModal(h,c=""){$("#ov").innerHTML=`<div class="ov" data-a="close"><div class="md ${c}">${h}</div></div>`}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").innerHTML)$("#ov").innerHTML=""});
+document.addEventListener("input",e=>{if(e.target.id==="s_col"){$("#s_dept").innerHTML=deptOpts(e.target.value,"",false);$("#s_grpw").innerHTML=grpOpts($("#s_dept").value);cl();return}
+ if(e.target.id==="s_dept"){$("#s_grpw").innerHTML=grpOpts(e.target.value);cl();return}
+ if(e.target.id==="s_g"){cl();return}
+ const ck=e.target.dataset.cf;if(ck){S.cf[ck]=e.target.value;if(ck==="col"){S.cf.dept="";S.cf.g="";S.cf.grp=""}if(ck==="dept"){S.cf.g="";S.cf.grp=""}syncC();$("#cgrid").innerHTML=cgrid();return}
+ const k=e.target.dataset.f;if(!k)return;S.f[k]=e.target.value;
+ if(k==="col"){S.f.dept="";S.f.g="";S.f.grp=""}if(k==="dept"){S.f.g="";S.f.grp=""}syncF();$("#grid").innerHTML=grid();$("#cmp").innerHTML=cmp()});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+ if(a==="close"){if(e.target===el)$("#ov").innerHTML="";return}
+ if(a==="peek"){peek(id);return}if(a==="peekOLD"){const b=bk(id),l=stock(id),m=l.length?Math.min(...l.map(x=>x.price)):null;
+  openModal(`<h3 style="font-size:20px">${esc(b.t)}</h3><p>${esc(b.a)}｜ISBN ${b.isbn}</p><p>${relC(b).map(c=>`${esc(c.name)}（${c.depts.map(esc).join("、")}｜${c.g.map(x=>GR[x]).join("/")}）`).join("<br>")}<br><small>示範資料，非實際開課教材</small></p>
+  <p>${l.length?`<span class="tag ok">可購買</span> ${l.length} 位賣家，最低 ${m===0?"免費":"NT$"+m}`:`<span class="tag no">暫無庫存</span>`}　新書 NT$${b.np}</p><p>${b.lib}（示範）</p>
+  <div class="row"><button class="btn ghost" data-a="fav" data-id="${id}">${S.fav.has(id)?"♥ 已收藏":"♡ 收藏"}</button><button class="btn ghost" data-a="own" data-id="${id}">${S.own.has(id)?"✓ 已擁有":"標記已擁有"}</button><button class="btn" data-a="go" data-id="${id}">查看賣家與預約</button></div>`)}
+ if(a==="go"){$("#ov").innerHTML="";location.hash="book-"+id}
+ if(a==="fav"){S.fav.has(id)?S.fav.delete(id):S.fav.add(id);toast(S.fav.has(id)?"已加入收藏":"已取消收藏");$("#ov").innerHTML="";{const y=scrollY;render();scrollTo(0,y)}if(el.closest(".md"))peek(id)}
+ if(a==="own"){S.own.has(id)?S.own.delete(id):S.own.add(id);$("#ov").innerHTML="";const y=scrollY;render();scrollTo(0,y);if(el.closest(".md"))peek(id)}
+ if(a==="view"){S.f.v=el.dataset.v;const y=scrollY;render();scrollTo(0,y)}
+ if(a==="clr"){S.f={col:"",dept:"",g:"",grp:"",q:"",cq:"",v:""};render()}
+ if(a==="goSell")location.hash="sell";
+ if(a==="cgp"){S.cf.grp=el.dataset.v;syncC();$("#cgrid").innerHTML=cgrid()}
+ if(a==="fgp"){S.f.grp=el.dataset.v;syncF();$("#grid").innerHTML=grid();$("#cmp").innerHTML=cmp()}
+ if(a==="gp"){S.f.g=el.dataset.g;syncF();$("#grid").innerHTML=grid();$("#cmp").innerHTML=cmp()}
+ if(a==="gd"){S.f={col:el.dataset.c,dept:el.dataset.d,g:"",grp:"",q:"",cq:"",v:""};location.hash="catalog"}
+ if(a==="gc")location.hash="course-"+id;
+ if(a==="addbk"){S.pre=CURR.find(c=>c.id===id);location.hash="sell";toast("請先辨識書籍，將歸入「"+S.pre.courseName+"」")}
+ if(a==="goC"){S.f={col:el.dataset.c,dept:"",g:"",grp:"",q:""};location.hash="catalog"}
+ if(a==="seller"){openSellerModal(el.dataset.seller);return}
+ if(a==="resv"){const x=S.L.find(l=>l.id==id);openModal(`<h3>預約面交</h3><p>${esc(bk(x.bid).t)}｜${esc(x.seller)}｜NT$${x.price}</p><label>地點</label><select id="r_p">${x.places.map(p=>`<option>${p}</option>`).join("")}</select><label>時段（${x.days}）</label><select id="r_t">${x.times.map(p=>`<option>${p}</option>`).join("")}</select><div class="row" style="margin-top:14px"><button class="btn" data-a="resok" data-id="${id}">送出預約</button></div>`)}
+ if(a==="resok"){const x=S.L.find(l=>l.id==id);S.O.unshift({id:OID++,bid:x.bid,seller:x.seller,price:x.price,place:$("#r_p").value,time:$("#r_t").value,st:0,rated:false,review:""});$("#ov").innerHTML="";toast("預約已送出，等待賣家確認");location.hash="orders"}
+ if(a==="complete"){const o=S.O.find(o=>o.id==id);if(o){o.st=3;render();openRateModal(o.id)}}
+ if(a==="openRate"){openRateModal(id)}
+ if(a==="pickStar"){const n=+el.dataset.n,box=$("#rstars");if(box){box.dataset.val=n;[...box.querySelectorAll(".rstar")].forEach((b,i)=>b.classList.toggle("on",i<n))}}
+ if(a==="submitRate"){const o=S.O.find(o=>o.id==id);if(!o)return;const n=+($("#rstars")?.dataset.val||5),txt=($("#rev_txt")?.value||"").trim();o.rated=n;o.review=txt;const sp=SELLERS[o.seller];if(sp){const total=sp.rat*sp.n+n;sp.n++;sp.completed++;sp.rat=+(total/sp.n).toFixed(1);if(txt)sp.reviews.unshift({buyer:"你（本次評價）",rat:n,text:txt})} $("#ov").innerHTML="";toast("已送出評價");render()}
+ if(a==="cancel"){S.O.find(o=>o.id==id).st=4;render()}
+ if(a==="rate"){S.O.find(o=>o.id==id).rated=+el.dataset.n;toast("已送出評價");render()}
+ if(a==="wish"){const v=$("#wi").value.trim();if(v){S.wish.push(v);render()}}
+ if(a==="wishb"){S.wish.push(bk(id).t);toast("已加入許願清單")}
+ if(a==="mode"){stopCam();S.sell={mode:el.dataset.m,step:0,steps:[],data:null,img:null,coverFile:null,condFile:null,condImg:null,showKey:false};render()}
+ if(a==="stopCam"){stopCam();S.sell={mode:"isbn",step:0,steps:[],data:null,img:null,coverFile:null,condFile:null,condImg:null,showKey:false};render()}
+ if(a==="toggleKey"){S.sell.showKey=!S.sell.showKey;render()}
+ if(a==="saveKey"){const k=($("#gkey")?.value||"").trim();if(!k)return toast("請輸入 Gemini API Key");setGeminiKey(k);S.sell.showKey=false;toast("已儲存 Gemini API Key");render()}
+ if(a==="clearKey"){setGeminiKey("");S.sell.showKey=true;toast("已清除 API Key");render()}
+ if(a==="clrPhotos"){Object.assign(S.sell,{coverFile:null,condFile:null,img:null,condImg:null,steps:[],data:null});render()}
+ if(a==="aiScan"){runAI(()=>API.analyzePhotos(S.sell.coverFile,S.sell.condFile))}
+ if(a==="scan"){const v=$("#isbn").value.trim();if(!/^\d{10,13}$/.test(v))return toast("請輸入 10 或 13 碼數字 ISBN");runAI(()=>API.lookupIsbn(v).then(r=>r||isbnFallback(v)),["輸入 ISBN","查詢 Google Books 書目","確認書籍資訊","自動帶入表單"])}
+ if(a==="publish"){const d=S.sell.data,v=i=>$("#"+i).value,pl=[...document.querySelectorAll("[name=pl]:checked")].map(x=>x.value);
+  if(!v("f_t").trim())return toast("請填寫書名");if(!pl.length)return toast("請至少選一個面交地點");
+  if(!v("s_course").trim())return toast("請填寫課程名稱");
+  let b=BOOKS.find(x=>x.isbn===v("f_i"));if(!b){b={...d,id:"b"+(BOOKS.length+1),t:v("f_t"),a:v("f_a"),pub:v("f_p"),isbn:v("f_i"),lib:"尚無資料"};BOOKS.push(b)}
+  const sd=v("s_dept"),sg=+v("s_g"),sgrp=$("#s_grp")?$("#s_grp").value:"",sc=v("s_course").trim();let cs=COURSES.find(c=>c.depts.includes(sd)&&c.name===sc);
+  if(!cs){cs={id:"c"+COURSES.length,depts:[sd],g:[sg],grps:sgrp?[sgrp]:null,name:sc,teacher:"待補",books:[]};COURSES.push(cs)}
+  else if(sgrp&&cs.grps&&!cs.grps.includes(sgrp))cs.grps.push(sgrp);
+  if(!cs.g.includes(sg))cs.g.push(sg);if(!cs.books.includes(b.id))cs.books.push(b.id);derive();
+  const cu=CURR.find(c=>c.department===sd&&c.courseName===sc&&c.grade===sg&&(!sgrp||c.grp===sgrp));if(cu&&!cu.books.includes(b.id))cu.books.push(b.id);S.pre=null;
+  S.L.push({id:LID++,bid:b.id,seller:"書蟲小原 (我)",mine:true,price:v("f_ty")==="捐贈"?0:+v("f_pr"),cond:v("f_c"),notes:v("f_n")||"無",rat:4.8,n:12,days:v("f_d"),times:[v("f_tm")],places:pl,type:v("f_ty")});
+  S.sell=null;toast("已上架，書籍已加入圖鑑");location.hash="book-"+b.id}
+});
+render();
+</script></body></html>
